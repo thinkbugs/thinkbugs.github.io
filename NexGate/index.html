@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>NexGate 枢纽之门 · 把本机服务接到公网门前</title>
+  <meta name="description" content="NexGate 是一条只出不进的反向隧道。Windows 客户端把 NAS、远程桌面、SSH、数据库和游戏服务器接到 HTTPS 域名或公网端口，带设备授权、访问控制、撤销与审计。" />
+  <meta name="theme-color" content="#0b0e14" />
+  <link rel="canonical" href="https://thinkbugs.github.io/NexGate/" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e14'/%3E%3Cpath d='M18 44V20h10c9 0 15 4 15 12s-6 12-15 12H18Z' fill='none' stroke='%235eead4' stroke-width='4'/%3E%3Ccircle cx='42' cy='32' r='4' fill='%235eead4'/%3E%3C/svg%3E" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="NexGate 枢纽之门" />
+  <meta property="og:title" content="NexGate 枢纽之门 · 把本机服务接到公网门前" />
+  <meta property="og:description" content="只出不进的反向隧道。NAS、RDP、SSH、数据库、游戏服务器，一次授权，随时撤销，全程可审计。" />
+  <meta property="og:url" content="https://thinkbugs.github.io/NexGate/" />
+  <meta property="og:image" content="https://thinkbugs.github.io/NexGate/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="NexGate 枢纽之门" />
+  <meta name="twitter:description" content="把本机服务接到公网门前，不在路由器上开洞。" />
+  <meta name="twitter:image" content="https://thinkbugs.github.io/NexGate/assets/og.png" />
+  <script>document.documentElement.classList.add('js');</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "NexGate 枢纽之门",
+    "alternateName": "Nexgate",
+    "applicationCategory": "NetworkingApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "url": "https://thinkbugs.github.io/NexGate/",
+    "downloadUrl": "https://github.com/thinkbugs/Nexgate/releases/latest",
+    "codeRepository": "https://github.com/thinkbugs/Nexgate",
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "description": "面向个人与小团队的反向连接网关：设备授权、自动 HTTPS、IP 白名单、2FA、撤销与审计。",
+    "featureList": "反向隧道, 自定义三级域名, 自动 HTTPS, 设备与隧道双令牌, IP 白名单, TOTP 2FA, 撤销与审计, STCP/XTCP"
+  }
+  </script>
+  <style>
+    :root {
+      --bg: oklch(0.16 0.018 245);
+      --bg-deep: oklch(0.115 0.014 248);
+      --surface: oklch(0.205 0.018 245);
+      --surface-2: oklch(0.245 0.02 245);
+      --line: oklch(0.36 0.018 245);
+      --line-soft: oklch(0.29 0.014 245);
+      --ink: oklch(0.955 0.008 210);
+      --ink-2: oklch(0.82 0.012 215);
+      --muted: oklch(0.70 0.018 225);
+      --teal: oklch(0.85 0.145 181);
+      --teal-soft: oklch(0.78 0.10 181);
+      --blue: oklch(0.76 0.10 233);
+      --amber: oklch(0.80 0.12 78);
+      --red: oklch(0.72 0.16 28);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shell: min(1240px, calc(100vw - 48px));
+      --ease: cubic-bezier(.16, 1, .3, 1);
+      --font: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      --display: "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      --mono: "Cascadia Code", "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg-deep); }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(1100px 620px at 82% -10%, oklch(0.34 0.075 191 / .20), transparent 62%),
+        radial-gradient(900px 680px at 8% 18%, oklch(0.29 0.055 251 / .18), transparent 58%),
+        var(--bg-deep);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(oklch(0.55 0.02 225 / .035) 1px, transparent 1px),
+        linear-gradient(90deg, oklch(0.55 0.02 225 / .035) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, black 0%, transparent 78%);
+    }
+    ::selection { background: oklch(0.68 0.12 181 / .32); color: white; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    svg { display: block; }
+    .shell { width: var(--shell); margin-inline: auto; position: relative; z-index: 1; }
+    .skip {
+      position: fixed; left: 16px; top: -80px; z-index: 1000;
+      padding: 10px 16px; border-radius: 999px; background: var(--teal); color: #08201d;
+      transition: top .2s var(--ease);
+    }
+    .skip:focus { top: 14px; }
+
+    /* Header */
+    .site-header {
+      position: fixed; inset: 0 0 auto; z-index: 80;
+      border-bottom: 1px solid transparent;
+      background: transparent;
+      transition: background .3s var(--ease), border-color .3s var(--ease);
+    }
+    .site-header.scrolled { background: oklch(0.125 0.014 248); border-bottom-color: var(--line-soft); }
+    .site-header.open { background: var(--bg-deep); }
+    .nav-shell { height: 72px; display: flex; align-items: center; gap: 30px; }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-mark { width: 34px; height: 34px; flex: 0 0 34px; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.12; }
+    .brand-text b { font-family: var(--display); font-size: 15px; letter-spacing: .12em; font-weight: 650; }
+    .brand-text small { font-size: 10px; color: var(--muted); letter-spacing: .22em; margin-top: 3px; }
+    .nav-links { display: flex; align-items: center; gap: 27px; margin-left: 18px; }
+    .nav-links a {
+      font-size: 13px; color: var(--ink-2); position: relative; padding: 7px 0;
+      transition: color .2s var(--ease);
+    }
+    .nav-links a::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px;
+      background: var(--teal); transform: scaleX(0); transform-origin: left;
+      transition: transform .35s var(--ease);
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      min-height: 42px; padding: 0 18px; border-radius: 999px;
+      border: 1px solid var(--line); background: transparent; color: var(--ink);
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+      transition: transform .2s var(--ease), border-color .2s, background .2s, color .2s;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--ink-2); }
+    .btn-primary { background: var(--teal); border-color: var(--teal); color: #07211e; }
+    .btn-primary:hover { background: oklch(0.90 0.13 181); border-color: oklch(0.90 0.13 181); }
+    .btn-ghost { color: var(--ink-2); border-color: transparent; padding-inline: 12px; }
+    .btn-ghost:hover { color: var(--ink); border-color: transparent; background: oklch(0.25 0.02 245); }
+    .btn svg { width: 15px; height: 15px; }
+    .menu-toggle {
+      display: none; width: 42px; height: 42px; border: 1px solid var(--line);
+      border-radius: 50%; background: transparent; cursor: pointer; padding: 0;
+      align-items: center; justify-content: center; position: relative;
+    }
+    .menu-toggle span {
+      position: absolute; width: 17px; height: 1.5px; background: var(--ink);
+      transition: transform .3s var(--ease), top .3s var(--ease);
+    }
+    .menu-toggle span:first-child { top: 17px; }
+    .menu-toggle span:last-child { top: 23px; }
+    .menu-toggle[aria-expanded="true"] span:first-child { top: 20px; transform: rotate(45deg); }
+    .menu-toggle[aria-expanded="true"] span:last-child { top: 20px; transform: rotate(-45deg); }
+    .mobile-menu {
+      display: none; background: var(--bg-deep);
+      border-bottom: 1px solid var(--line-soft); padding: 16px 24px 24px;
+    }
+    .mobile-menu a {
+      display: block; padding: 13px 4px; color: var(--ink-2); font-size: 15px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .mobile-menu a:last-child { border-bottom: 0; }
+    .mobile-cta { color: var(--teal) !important; }
+
+    /* Type */
+    .kicker {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--mono); font-size: 11px; letter-spacing: .18em;
+      color: var(--teal); text-transform: uppercase;
+    }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: var(--teal); }
+    h1, h2, h3 { margin: 0; font-family: var(--display); text-wrap: balance; }
+    h1 { font-size: clamp(2.85rem, 5.4vw, 5.4rem); line-height: 1.02; letter-spacing: -.032em; font-weight: 650; }
+    h2 { font-size: clamp(2rem, 3.5vw, 3.55rem); line-height: 1.08; letter-spacing: -.028em; font-weight: 620; }
+    h3 { font-size: 1.18rem; line-height: 1.35; letter-spacing: -.012em; }
+    p { margin: 0; }
+    .lede { color: var(--ink-2); font-size: clamp(1rem, 1.25vw, 1.13rem); line-height: 1.8; max-width: 62ch; }
+    .muted { color: var(--muted); }
+    .mono { font-family: var(--mono); }
+
+    /* Hero */
+    .hero { position: relative; padding: 154px 0 84px; overflow: clip; }
+    .hero::after {
+      content: ""; position: absolute; pointer-events: none;
+      width: 880px; height: 880px; right: -300px; top: -230px;
+      border: 1px solid oklch(0.55 0.07 185 / .18); border-radius: 50%;
+    }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: 58px; align-items: center; }
+    .hero-copy { position: relative; z-index: 2; }
+    .hero-copy h1 { margin: 22px 0 24px; }
+    .hero-copy h1 span { color: var(--teal); }
+    .hero-copy .lede { max-width: 56ch; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .btn-lg { min-height: 50px; padding-inline: 23px; font-size: 14px; }
+    .hero-facts {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin: 38px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line-soft);
+    }
+    .hero-facts li {
+      padding: 15px 18px 0 0; font-size: 12.5px; color: var(--muted);
+    }
+    .hero-facts li + li { padding-left: 18px; border-left: 1px solid var(--line-soft); }
+    .hero-facts b { display: block; color: var(--ink); font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+
+    /* Route visual */
+    .route {
+      position: relative; border: 1px solid var(--line-soft); border-radius: var(--radius);
+      background: oklch(0.175 0.018 245 / .86); overflow: hidden;
+      box-shadow: 0 24px 70px oklch(0.05 0.01 245 / .32);
+    }
+    .route::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(420px 260px at 70% 20%, oklch(0.55 0.10 185 / .10), transparent 70%);
+    }
+    .route-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 15px 18px; border-bottom: 1px solid var(--line-soft); position: relative;
+    }
+    .route-head b { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; font-weight: 500; color: var(--ink-2); }
+    .signal { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: var(--teal); }
+    .signal i { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 4px oklch(0.85 0.145 181 / .12); }
+    .route-body { position: relative; padding: 26px 20px 20px; }
+    .svc-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 24px; }
+    .svc-tab {
+      border: 1px solid var(--line-soft); background: transparent; color: var(--muted);
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em;
+      border-radius: 999px; padding: 7px 11px; cursor: pointer;
+      transition: color .2s, border-color .2s, background .2s;
+    }
+    .svc-tab:hover { color: var(--ink); border-color: var(--line); }
+    .svc-tab[aria-selected="true"] { color: #07211e; background: var(--teal); border-color: var(--teal); }
+    .route-flow { display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, .9fr) 64px minmax(0, 1.05fr); align-items: center; gap: 0; }
+    .node { min-width: 0; }
+    .node-label { display: block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em; color: var(--muted); margin-bottom: 9px; }
+    .node-local .local-card {
+      border: 1px solid var(--line-soft); border-radius: var(--radius-sm);
+      padding: 12px; background: oklch(0.205 0.018 245);
+    }
+    .local-card b { display: block; font-size: 13px; font-weight: 600; }
+    .local-card span { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--teal-soft); margin-top: 5px; }
+    .local-card small { display: block; font-size: 10px; color: var(--muted); margin-top: 7px; }
+    .link { position: relative; height: 1px; background: var(--line); margin-top: 4px; }
+    .link::after {
+      content: ""; position: absolute; inset: -2px 0 auto; height: 5px;
+      background: linear-gradient(90deg, transparent, oklch(0.85 0.145 181 / .12), transparent);
+    }
+    .packet {
+      position: absolute; top: -2.5px; left: 0; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--teal); box-shadow: 0 0 6px var(--teal);
+      animation: packet 2.8s linear infinite;
+    }
+    .link .packet:nth-child(2) { animation-delay: 1.4s; }
+    .link-label {
+      position: absolute; left: 50%; top: -21px; transform: translateX(-50%);
+      white-space: nowrap; font-family: var(--mono); font-size: 8.5px; letter-spacing: .12em; color: var(--muted);
+    }
+    .gate-node { text-align: center; position: relative; }
+    .gate-ring {
+      width: 82px; height: 82px; margin: 0 auto; position: relative; border-radius: 50%;
+      border: 1px solid oklch(0.85 0.145 181 / .26);
+      display: grid; place-items: center;
+    }
+    .gate-ring::before {
+      content: ""; position: absolute; inset: 8px; border-radius: 50%;
+      border: 1px dashed oklch(0.85 0.145 181 / .22); animation: spin 16s linear infinite;
+    }
+    .gate-ring::after {
+      content: ""; position: absolute; inset: 18px; border-radius: 50%;
+      background: radial-gradient(circle, oklch(0.85 0.145 181 / .18), transparent 68%);
+    }
+    .gate-ring svg { width: 30px; height: 30px; position: relative; z-index: 1; }
+    .gate-node b { display: block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; margin-top: 9px; color: var(--ink-2); }
+    .public-card {
+      border: 1px solid oklch(0.85 0.145 181 / .26); border-radius: var(--radius-sm);
+      background: oklch(0.20 0.025 190 / .55); padding: 12px;
+    }
+    .public-card .endpoint { display: block; font-family: var(--mono); font-size: 10px; color: var(--teal); line-height: 1.5; word-break: break-all; min-height: 30px; }
+    .public-card .tagline { display: flex; gap: 6px; margin-top: 9px; }
+    .mini-tag {
+      font-family: var(--mono); font-size: 8.5px; color: var(--muted);
+      border: 1px solid var(--line-soft); border-radius: 999px; padding: 3px 7px;
+      white-space: nowrap;
+    }
+    .route-foot {
+      display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center;
+      margin-top: 22px; padding-top: 15px; border-top: 1px solid var(--line-soft);
+      font-size: 10.5px; color: var(--muted);
+    }
+    .route-foot span { display: inline-flex; align-items: center; gap: 6px; }
+    .route-foot i { width: 5px; height: 5px; border-radius: 50%; background: var(--teal); }
+    .route-note { margin-left: auto; font-family: var(--mono); font-size: 9px; color: oklch(0.58 0.02 225); }
+    @keyframes packet { 0% { transform: translateX(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(60px); opacity: 0; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Section scaffolding */
+    .section { padding: clamp(84px, 11vw, 148px) 0; position: relative; }
+    .section + .section { border-top: 1px solid var(--line-soft); }
+    .section-head { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 48px; align-items: end; margin-bottom: 48px; }
+    .section-head h2 { margin-top: 16px; }
+    .section-head .lede { max-width: 52ch; justify-self: end; }
+    .section-head .lede + .lede { margin-top: 14px; }
+
+    /* Problem */
+    .problem-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 60px; align-items: start; }
+    .problem-copy h2 { margin: 16px 0 22px; font-size: clamp(2rem, 3.15vw, 2.95rem); }
+    .problem-copy p { color: var(--ink-2); max-width: 44ch; }
+    .problem-copy .quote {
+      margin-top: 30px; padding: 18px 0 0; border-top: 1px solid var(--line-soft);
+      font-size: 13px; color: var(--muted);
+    }
+    .problem-list { margin: 0; padding: 0; list-style: none; }
+    .problem-list li {
+      display: grid; grid-template-columns: 48px 1fr; gap: 16px;
+      padding: 22px 0; border-bottom: 1px solid var(--line-soft);
+    }
+    .problem-list li:first-child { border-top: 1px solid var(--line-soft); }
+    .problem-num { font-family: var(--mono); font-size: 11px; color: var(--teal-soft); padding-top: 4px; }
+    .problem-list b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+    .problem-list span { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.7; }
+
+    /* Compare table */
+    .compare { margin-top: 4px; border-top: 1px solid var(--line); }
+    .compare-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .compare table { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; }
+    .compare th, .compare td { padding: 18px 18px 18px 0; vertical-align: top; border-bottom: 1px solid var(--line-soft); }
+    .compare thead th { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--muted); font-weight: 500; padding-top: 22px; }
+    .compare tbody th { font-size: 13px; color: var(--ink-2); font-weight: 500; width: 16%; }
+    .compare td { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .compare colspan { }
+    .compare .us { color: var(--ink); background: oklch(0.22 0.028 190 / .32); }
+    .compare thead th.us { color: var(--teal); }
+    .compare .us strong { color: var(--ink); font-weight: 600; }
+
+    /* Services */
+    .service-list { border-top: 1px solid var(--line); }
+    .service-row {
+      display: grid; grid-template-columns: minmax(170px, .8fr) minmax(120px, .5fr) minmax(220px, 1.1fr) minmax(160px, .7fr);
+      gap: 24px; align-items: center; padding: 17px 12px 17px 0;
+      border-bottom: 1px solid var(--line-soft); position: relative;
+      transition: background .2s var(--ease), padding-left .2s var(--ease);
+    }
+    .service-row:hover { background: oklch(0.21 0.022 220 / .48); padding-left: 12px; }
+    .service-name { display: flex; align-items: center; gap: 12px; font-size: 14.5px; font-weight: 600; }
+    .service-name svg { width: 17px; height: 17px; color: var(--teal-soft); flex: 0 0 17px; }
+    .service-port { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .service-route { font-family: var(--mono); font-size: 11px; color: var(--ink-2); overflow-wrap: anywhere; }
+    .service-note { font-size: 11.5px; color: var(--muted); }
+    .service-note.risk { color: var(--amber); }
+
+    /* Steps */
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); }
+    .step {
+      padding: 28px 26px 30px 0; border-right: 1px solid var(--line-soft); position: relative;
+    }
+    .step:last-child { border-right: 0; padding-right: 0; }
+    .step:not(:first-child) { padding-left: 30px; }
+    .step-index { font-family: var(--mono); font-size: 10px; color: var(--teal); letter-spacing: .1em; }
+    .step h3 { margin: 16px 0 10px; font-size: 17px; }
+    .step p { color: var(--muted); font-size: 13.5px; line-height: 1.75; max-width: 31ch; }
+    .step-chip {
+      margin-top: 22px; display: inline-flex; align-items: center; gap: 7px;
+      font-family: var(--mono); font-size: 9.5px; color: var(--ink-2);
+      border: 1px solid var(--line-soft); border-radius: 999px; padding: 6px 9px;
+    }
+    .step-chip i { width: 5px; height: 5px; background: var(--teal); border-radius: 50%; }
+
+    /* Product demo */
+    .demo-wrap { position: relative; }
+    .demo-tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+    .demo-tab {
+      border: 1px solid var(--line-soft); background: transparent; color: var(--muted);
+      border-radius: 999px; padding: 8px 14px; cursor: pointer; font-size: 12px;
+      transition: color .2s, border-color .2s, background .2s;
+    }
+    .demo-tab[aria-selected="true"] { color: var(--ink); border-color: var(--line); background: var(--surface); }
+    .app {
+      border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+      background: oklch(0.145 0.016 248); box-shadow: 0 30px 80px oklch(0.04 0.01 248 / .40);
+    }
+    .app-bar {
+      display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px;
+      border-bottom: 1px solid var(--line-soft); background: oklch(0.17 0.016 248);
+    }
+    .app-dots { display: flex; gap: 5px; }
+    .app-dots i { width: 7px; height: 7px; border-radius: 50%; background: oklch(0.46 0.02 245); }
+    .app-title { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--muted); }
+    .app-title b { color: var(--ink-2); font-weight: 500; }
+    .app-shortcuts { margin-left: auto; display: flex; gap: 6px; }
+    .app-shortcuts span { border: 1px solid var(--line-soft); border-radius: 5px; padding: 2px 6px; font-family: var(--mono); font-size: 8px; color: var(--muted); }
+    .app-body { display: grid; grid-template-columns: 168px minmax(0, 1fr) 268px; min-height: 430px; }
+    .app-side { border-right: 1px solid var(--line-soft); padding: 16px 12px; }
+    .app-brand { display: flex; align-items: center; gap: 8px; padding: 4px 7px 18px; }
+    .app-brand svg { width: 22px; height: 22px; }
+    .app-brand b { font-size: 10px; letter-spacing: .12em; }
+    .app-nav { display: grid; gap: 3px; }
+    .app-nav span { display: flex; align-items: center; gap: 8px; padding: 8px 9px; border-radius: 7px; color: var(--muted); font-size: 11.5px; }
+    .app-nav span.on { background: oklch(0.23 0.024 205); color: var(--ink); }
+    .app-nav i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .6; }
+    .app-side-foot { margin-top: 36px; padding: 10px 9px; border-top: 1px solid var(--line-soft); font-size: 9.5px; color: var(--muted); font-family: var(--mono); line-height: 1.7; }
+    .app-main { padding: 18px 20px; min-width: 0; }
+    .app-main-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .app-main-head h3 { font-size: 17px; }
+    .app-main-head .pill { margin-left: auto; font-family: var(--mono); font-size: 9px; color: var(--teal); border: 1px solid oklch(0.85 0.145 181 / .28); padding: 4px 8px; border-radius: 999px; }
+    .svc-item { border: 1px solid var(--line-soft); border-radius: var(--radius-sm); padding: 13px; margin-bottom: 9px; background: oklch(0.185 0.018 245); }
+    .svc-top { display: flex; align-items: center; gap: 9px; }
+    .svc-top b { font-size: 12.5px; }
+    .svc-top .state { margin-left: auto; font-family: var(--mono); font-size: 8.5px; color: var(--teal); display: inline-flex; align-items: center; gap: 5px; }
+    .svc-top .state::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--teal); }
+    .svc-endpoint { margin-top: 8px; font-family: var(--mono); font-size: 9.5px; color: var(--muted); overflow-wrap: anywhere; }
+    .svc-meta { display: flex; gap: 10px; margin-top: 10px; font-size: 9px; color: var(--muted); }
+    .svc-meta span { border-top: 1px solid var(--line-soft); padding-top: 7px; flex: 1; }
+    .app-rail { border-left: 1px solid var(--line-soft); padding: 18px 15px; background: oklch(0.165 0.016 248); }
+    .rail-label { font-family: var(--mono); font-size: 9px; letter-spacing: .12em; color: var(--muted); margin-bottom: 12px; }
+    .audit-line { display: flex; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); font-size: 10px; color: var(--muted); line-height: 1.55; }
+    .audit-line i { width: 5px; height: 5px; border-radius: 50%; margin-top: 5px; flex: 0 0 5px; background: var(--teal); }
+    .audit-line.deny i { background: var(--red); }
+    .audit-line b { color: var(--ink-2); font-weight: 500; }
+    .rail-stat { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line-soft); font-size: 10px; color: var(--muted); }
+    .rail-stat b { color: var(--ink); font-family: var(--mono); font-weight: 500; }
+    .demo-panel[hidden] { display: none; }
+    .policy-box { border: 1px solid var(--line-soft); border-radius: var(--radius-sm); padding: 13px; margin-bottom: 9px; }
+    .policy-box b { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 500; }
+    .policy-box b span { font-family: var(--mono); font-size: 8.5px; color: var(--teal); }
+    .policy-box p { margin-top: 7px; font-size: 10px; color: var(--muted); line-height: 1.6; }
+    .empty-note { font-size: 10px; color: var(--muted); line-height: 1.7; padding: 12px 0; }
+    .proof-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 20px; border-top: 1px solid var(--line); }
+    .proof { padding: 17px 18px 0 0; border-right: 1px solid var(--line-soft); }
+    .proof:last-child { border-right: 0; }
+    .proof b { display: block; font-size: 12.5px; font-weight: 600; }
+    .proof span { display: block; margin-top: 3px; font-size: 10.5px; color: var(--muted); }
+    .proof + .proof { padding-left: 18px; }
+
+    /* Security */
+    .security-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 62px; align-items: start; }
+    .security-copy h2 { margin: 16px 0 22px; }
+    .security-copy p { color: var(--ink-2); max-width: 45ch; }
+    .security-copy .lede { margin-top: 14px; }
+    .revoke {
+      margin-top: 32px; padding: 18px 0 0; border-top: 1px solid var(--line-soft);
+    }
+    .revoke-label { font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; color: var(--muted); }
+    .revoke-line { position: relative; height: 1px; background: var(--line); margin: 22px 0 16px; }
+    .revoke-line::before { content: ""; position: absolute; inset: -2px 0 auto; height: 5px; background: linear-gradient(90deg, var(--teal), transparent); opacity: .5; }
+    .revoke-points { display: flex; justify-content: space-between; gap: 12px; font-size: 9.5px; color: var(--muted); }
+    .revoke-points b { display: block; color: var(--ink-2); font-family: var(--mono); font-weight: 500; margin-bottom: 2px; }
+    .revoke-points span:last-child { text-align: right; }
+    .defense-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+    .defense-list li {
+      display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 16px; align-items: baseline;
+      padding: 18px 0; border-bottom: 1px solid var(--line-soft);
+    }
+    .defense-list .dnum { font-family: var(--mono); font-size: 10px; color: var(--teal); }
+    .defense-list b { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 3px; }
+    .defense-list span { display: block; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .defense-list em { font-style: normal; font-family: var(--mono); font-size: 9px; color: var(--ink-2); border: 1px solid var(--line-soft); border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+
+    /* Use cases */
+    .cases { display: grid; grid-template-columns: 1.05fr .95fr; gap: 0; border-top: 1px solid var(--line); }
+    .case {
+      padding: 28px 30px 30px 0; border-bottom: 1px solid var(--line-soft); position: relative;
+    }
+    .case:nth-child(even) { padding-left: 34px; border-left: 1px solid var(--line-soft); }
+    .case:nth-last-child(-n+2) { border-bottom: 0; }
+    .case h3 { font-size: 19px; margin-bottom: 10px; }
+    .case p { color: var(--muted); font-size: 13.5px; max-width: 42ch; }
+    .case .case-endpoint { display: inline-block; margin-top: 20px; font-family: var(--mono); font-size: 10px; color: var(--teal-soft); border-bottom: 1px solid oklch(0.85 0.145 181 / .3); padding-bottom: 3px; }
+
+    /* Open source */
+    .oss { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+    .oss h2 { margin: 16px 0 20px; }
+    .oss p { color: var(--ink-2); max-width: 48ch; }
+    .oss-links { margin-top: 30px; border-top: 1px solid var(--line); }
+    .oss-link {
+      display: flex; align-items: center; gap: 15px; padding: 14px 0;
+      border-bottom: 1px solid var(--line-soft); font-size: 13px; color: var(--ink-2);
+      transition: color .2s, padding-left .2s var(--ease);
+    }
+    .oss-link:hover { color: var(--teal); padding-left: 6px; }
+    .oss-link b { font-weight: 500; }
+    .oss-link small { margin-left: auto; font-family: var(--mono); font-size: 9px; color: var(--muted); }
+    .oss-link .arr { color: var(--teal); font-family: var(--mono); }
+    .code {
+      border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+      background: oklch(0.13 0.014 248);
+    }
+    .code-top { display: flex; align-items: center; gap: 7px; padding: 11px 14px; border-bottom: 1px solid var(--line-soft); font-family: var(--mono); font-size: 9px; color: var(--muted); }
+    .code-top i { width: 5px; height: 5px; border-radius: 50%; background: var(--teal); }
+    .code pre { margin: 0; padding: 20px 18px; overflow-x: auto; font-family: var(--mono); font-size: 11px; line-height: 1.85; color: var(--ink-2); }
+    .code .c { color: oklch(0.58 0.02 225); }
+    .code .k { color: var(--teal); }
+    .code .s { color: oklch(0.82 0.07 90); }
+    .code-foot { padding: 11px 14px; border-top: 1px solid var(--line-soft); font-size: 9.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; }
+
+    /* CTA */
+    .cta-section { padding: clamp(80px, 10vw, 140px) 0; border-top: 1px solid var(--line-soft); position: relative; overflow: clip; }
+    .cta-section::before {
+      content: ""; position: absolute; pointer-events: none; width: 740px; height: 740px;
+      left: 50%; bottom: -620px; transform: translateX(-50%);
+      border: 1px solid oklch(0.85 0.145 181 / .18); border-radius: 50%;
+      box-shadow: 0 0 0 80px oklch(0.85 0.145 181 / .025), 0 0 0 160px oklch(0.85 0.145 181 / .018);
+    }
+    .cta-inner { text-align: center; max-width: 760px; margin: 0 auto; position: relative; }
+    .cta-inner h2 { margin: 16px 0 18px; }
+    .cta-inner p { color: var(--muted); max-width: 54ch; margin: 0 auto; }
+    .cta-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .cta-note { margin-top: 22px; font-family: var(--mono); font-size: 9.5px; color: oklch(0.58 0.02 225); }
+
+    /* Footer */
+    .site-footer { border-top: 1px solid var(--line-soft); padding: 44px 0 26px; background: oklch(0.135 0.014 248); position: relative; z-index: 1; }
+    .footer-grid { display: grid; grid-template-columns: 1.4fr .7fr .7fr .8fr; gap: 32px; }
+    .footer-brand p { color: var(--muted); font-size: 12px; max-width: 30ch; margin-top: 14px; }
+    .footer-col h3 { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; color: var(--muted); font-weight: 500; margin-bottom: 13px; }
+    .footer-col a { display: block; font-size: 12px; color: var(--ink-2); padding: 5px 0; }
+    .footer-col a:hover { color: var(--teal); }
+    .footer-bottom { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line-soft); font-size: 10px; color: var(--muted); }
+    .footer-bottom a { color: var(--ink-2); }
+    .footer-bottom a:hover { color: var(--teal); }
+
+    /* Reveal */
+    @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-copy > * { animation: rise .85s var(--ease) both; }
+      .hero-copy > *:nth-child(2) { animation-delay: .08s; }
+      .hero-copy > *:nth-child(3) { animation-delay: .14s; }
+      .hero-copy > *:nth-child(4) { animation-delay: .20s; }
+      .hero-copy > *:nth-child(5) { animation-delay: .26s; }
+      .route { animation: rise 1s var(--ease) .14s both; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 52px; }
+      .hero { padding-top: 132px; }
+      .hero-copy h1 { max-width: 760px; }
+      .route { max-width: 760px; }
+      .section-head { grid-template-columns: 1fr; gap: 18px; }
+      .section-head .lede { justify-self: start; }
+      .problem-grid, .security-grid, .oss { grid-template-columns: 1fr; gap: 36px; }
+      .app-body { grid-template-columns: 150px minmax(0, 1fr) 230px; }
+      .proof-row { grid-template-columns: repeat(2, 1fr); }
+      .proof:nth-child(2) { border-right: 0; }
+      .proof:nth-child(n+3) { border-top: 1px solid var(--line-soft); padding-top: 16px; }
+    }
+    @media (max-width: 860px) {
+      .nav-links, .nav-actions .btn-ghost { display: none; }
+      .menu-toggle { display: inline-flex; }
+      .nav-actions { gap: 8px; }
+      .site-header.open .mobile-menu { display: block; }
+      .route-flow { grid-template-columns: minmax(0, 1fr) 42px minmax(0, .86fr) 42px minmax(0, 1fr); }
+      .link-label { display: none; }
+      .packet { animation-name: packet-sm; }
+      @keyframes packet-sm { 0% { transform: translateX(0); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateX(40px); opacity: 0; } }
+      .steps { grid-template-columns: 1fr; }
+      .step, .step:not(:first-child) { border-right: 0; border-bottom: 1px solid var(--line-soft); padding: 24px 0; }
+      .step:last-child { border-bottom: 0; }
+      .step p { max-width: 52ch; }
+      .app-body { grid-template-columns: 138px minmax(0, 1fr); }
+      .app-rail { display: none; }
+      .app-side { padding-inline: 10px; }
+      .cases { grid-template-columns: 1fr; }
+      .case, .case:nth-child(even) { padding: 24px 0; border-left: 0; border-bottom: 1px solid var(--line-soft); }
+      .case:last-child { border-bottom: 0; }
+      .footer-grid { grid-template-columns: 1.2fr 1fr 1fr; }
+      .footer-col:last-child { grid-column: 2 / -1; }
+    }
+    @media (max-width: 620px) {
+      :root { --shell: calc(100vw - 36px); }
+      .nav-shell { height: 64px; }
+      .nav-actions .btn-primary { display: none; }
+      .hero { padding-top: 112px; padding-bottom: 62px; }
+      .hero-copy h1 { font-size: clamp(2.3rem, 10.5vw, 2.9rem); text-wrap: wrap; }
+      .hero-actions .btn { flex: 1 1 100%; }
+      .hero-facts { margin-top: 28px; grid-template-columns: 1fr 1fr; }
+      .hero-facts li { padding: 13px 10px 0 0; }
+      .hero-facts li + li { padding-left: 12px; border-left: 1px solid var(--line-soft); }
+      .hero-facts li:nth-child(odd) { padding-left: 0; border-left: 0; }
+      .hero-facts li:nth-child(n+3) { border-top: 1px solid var(--line-soft); margin-top: 12px; padding-top: 13px; }
+      .route-body { padding: 18px 14px 14px; }
+      .svc-tabs { gap: 5px; }
+      .svc-tab { padding: 6px 9px; font-size: 9.5px; }
+      .route-flow { grid-template-columns: 1fr; gap: 10px; }
+      .node-local .local-card, .public-card { padding: 11px; }
+      .link { width: 1px; height: 26px; margin: 0 auto; }
+      .link .packet { top: 0; left: -2.5px; animation-name: packet-v; }
+      .link .packet:nth-child(2) { animation-delay: 1.4s; }
+      @keyframes packet-v { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
+      .gate-node { display: flex; align-items: center; justify-content: center; gap: 12px; text-align: left; }
+      .gate-ring { width: 60px; height: 60px; margin: 0; }
+      .gate-node b { margin-top: 0; }
+      .route-foot .route-note { margin-left: 0; width: 100%; }
+      .service-row { grid-template-columns: 1fr .55fr; gap: 7px 14px; padding: 15px 0; }
+      .service-row:hover { padding-left: 0; }
+      .service-name { grid-column: 1; }
+      .service-port { grid-column: 2; text-align: right; }
+      .service-route { grid-column: 1 / -1; }
+      .service-note { grid-column: 1 / -1; }
+      .app-body { grid-template-columns: 1fr; }
+      .app-side { display: none; }
+      .app { border-radius: 12px; }
+      .app-main { padding: 15px; }
+      .app-bar { padding-inline: 10px; }
+      .proof-row { grid-template-columns: 1fr; }
+      .proof, .proof + .proof { border-right: 0; border-top: 1px solid var(--line-soft); padding: 13px 0; }
+      .proof:first-child { border-top: 0; }
+      .defense-list li { grid-template-columns: 34px minmax(0, 1fr); }
+      .defense-list em { grid-column: 2; justify-self: start; margin-top: 5px; }
+      .compare th, .compare td { padding-right: 14px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+      .footer-brand { grid-column: 1 / -1; }
+      .footer-col:last-child { grid-column: 1 / -1; }
+      .footer-bottom { display: block; line-height: 1.9; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .001ms !important; }
+      .reveal { animation: none !important; }
+    }
+    :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+
+  <header class="site-header" id="header">
+    <div class="shell nav-shell">
+      <a class="brand" href="#top" aria-label="NexGate 枢纽之门首页">
+        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="38" height="38" rx="10" stroke="#39404d" />
+          <path d="M11 28V12h7.2c6.4 0 10.8 3.1 10.8 8s-4.4 8-10.8 8H11Z" stroke="#5eead4" stroke-width="1.8" />
+          <path d="M20 20h10" stroke="#5eead4" stroke-width="1.8" />
+          <circle cx="30" cy="20" r="2.2" fill="#5eead4" />
+        </svg>
+        <span class="brand-text"><b>NEXGATE</b><small>枢纽之门</small></span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#why">为什么</a>
+        <a href="#capabilities">接什么</a>
+        <a href="#how">怎么接</a>
+        <a href="#security">边界</a>
+        <a href="#opensource">开源</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-ghost" href="https://nexgate.yunti.uno/login.html" target="_blank" rel="noopener">在线控制台</a>
+        <a class="btn btn-primary" href="https://github.com/thinkbugs/Nexgate/releases/latest" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          下载 Windows
+        </a>
+      </div>
+      <button class="menu-toggle" id="menuToggle" aria-label="打开菜单" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span></button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#why">为什么</a>
+      <a href="#capabilities">接什么</a>
+      <a href="#how">怎么接</a>
+      <a href="#security">边界</a>
+      <a href="#opensource">开源</a>
+      <a class="mobile-cta" href="https://github.com/thinkbugs/Nexgate/releases/latest" target="_blank" rel="noopener">下载 Windows 客户端</a>
+      <a href="https://nexgate.yunti.uno/login.html" target="_blank" rel="noopener">打开在线控制台</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">NEXGATE · 只出不进的反向隧道</p>
+          <h1>把你家里的服务，<br />接到<span>公网门前</span>。</h1>
+          <p class="lede">NexGate 让 Windows 客户端主动连向网关，把 NAS、远程桌面、SSH、数据库和游戏服务器，变成可撤销、可审计的 HTTPS 域名或公网端口。路由器不需要开放任何入站端口。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="https://github.com/thinkbugs/Nexgate/releases/latest" target="_blank" rel="noopener">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              下载 Windows 客户端
+            </a>
+            <a class="btn btn-lg" href="https://github.com/thinkbugs/Nexgate" target="_blank" rel="noopener">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 10.5 10.5 5.5M6.5 5.5h4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              查看开源仓库
+            </a>
+          </div>
+          <ul class="hero-facts" aria-label="产品要点">
+            <li><b>Windows 10/11 x64</b>约 7.6 MB，安装即用</li>
+            <li><b>出站连接</b>本机不开放入站端口</li>
+            <li><b>HTTPS 自动证书</b>自定义三级域名</li>
+            <li><b>GPL-3.0</b>服务端与客户端开源</li>
+          </ul>
+        </div>
+
+        <div class="route" aria-label="NexGate 拓扑示意">
+          <div class="route-head">
+            <b>ROUTE / 隧道拓扑</b>
+            <span class="signal"><i></i>设备已授权</span>
+          </div>
+          <div class="route-body">
+            <div class="svc-tabs" role="tablist" aria-label="选择示例服务">
+              <button class="svc-tab" role="tab" aria-selected="true" data-service="nas">NAS · 5000</button>
+              <button class="svc-tab" role="tab" aria-selected="false" data-service="rdp">RDP · 3389</button>
+              <button class="svc-tab" role="tab" aria-selected="false" data-service="ssh">SSH · 2222</button>
+              <button class="svc-tab" role="tab" aria-selected="false" data-service="game">游戏 · 3979/UDP</button>
+            </div>
+            <div class="route-flow">
+              <div class="node node-local">
+                <span class="node-label">INSIDE / 本机服务</span>
+                <div class="local-card">
+                  <b id="svcName">NAS 管理界面</b>
+                  <span id="svcLocal">127.0.0.1:5000</span>
+                  <small id="svcKind">HTTP · 内网服务</small>
+                </div>
+              </div>
+              <div class="link" aria-hidden="true">
+                <span class="link-label">出站连接</span>
+                <i class="packet"></i><i class="packet"></i>
+              </div>
+              <div class="node gate-node">
+                <div class="gate-ring" aria-hidden="true">
+                  <svg viewBox="0 0 32 32" fill="none"><path d="M7 25V7h8.4c6 0 10.1 2.7 10.1 9s-4.1 9-10.1 9H7Z" stroke="#5eead4" stroke-width="1.8"/><circle cx="24" cy="16" r="2.2" fill="#5eead4"/></svg>
+                </div>
+                <b>NEXGATE</b>
+              </div>
+              <div class="link" aria-hidden="true">
+                <span class="link-label">TLS</span>
+                <i class="packet"></i><i class="packet"></i>
+              </div>
+              <div class="node">
+                <span class="node-label">PUBLIC / 公网入口</span>
+                <div class="public-card">
+                  <span class="endpoint" id="svcPublic">nas.n.yunti.uno</span>
+                  <div class="tagline">
+                    <span class="mini-tag" id="svcMode">HTTPS 443</span>
+                    <span class="mini-tag" id="svcCert">证书有效</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="route-foot">
+              <span><i></i>设备令牌</span>
+              <span><i></i>隧道令牌</span>
+              <span><i></i>代理白名单</span>
+              <span><i></i>访问审计</span>
+              <span class="route-note">示意，不代表实时状态</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="why">
+      <div class="shell">
+        <div class="problem-grid">
+          <div class="problem-copy reveal">
+            <p class="kicker">先看边界</p>
+            <h2>端口映射，<br />只是把内网搬到公网。</h2>
+            <p>在路由器上打开一个端口，等于让整个互联网先敲到你家门口。你很难回答三个问题：来的人是谁，他进了哪台机器，离开后门有没有关上。</p>
+            <p class="quote">NexGate 把“谁能进、能进哪、什么时候失效”从路由器配置里拿出来，放进一条有身份、有记录、能回收的隧道。</p>
+          </div>
+          <ol class="problem-list reveal">
+            <li>
+              <span class="problem-num">01</span>
+              <div><b>暴露面不可控</b><span>一个 RDP 端口打开，整台 Windows 都在扫描器的射程里。改端口只能减少噪声，不能改变暴露事实。</span></div>
+            </li>
+            <li>
+              <span class="problem-num">02</span>
+              <div><b>没有设备身份</b><span>IP 白名单会变，共享 token 会泄露。你无法判断这次连接来自你的笔记本，还是来自一台复制了配置的机器。</span></div>
+            </li>
+            <li>
+              <span class="problem-num">03</span>
+              <div><b>缺少访问记录</b><span>谁在几点登录、创建了哪个代理、访问被什么规则拒绝，端口映射和多数 VPN 都不会留下这些答案。</span></div>
+            </li>
+            <li>
+              <span class="problem-num">04</span>
+              <div><b>回收链条太长</b><span>临时测试结束后，端口、NAT 规则、证书、客户端配置散落在不同地方，忘掉任何一处，入口就一直开着。</span></div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="shell">
+        <div class="section-head reveal">
+          <div>
+            <p class="kicker">三条路径</p>
+            <h2>只有一条，<br />把边界留在门前。</h2>
+          </div>
+          <p class="lede">把本机服务交给公网，常见做法是端口映射或 VPN。它们解决“通”，但不解决“谁在通”。NexGate 把授权、撤销与审计做进隧道本身。</p>
+        </div>
+        <div class="compare reveal">
+          <div class="compare-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col"></th>
+                  <th scope="col">路由器端口映射</th>
+                  <th scope="col">传统 VPN</th>
+                  <th scope="col" class="us">NexGate 枢纽之门</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">暴露面</th>
+                  <td>公网端口直达内网服务</td>
+                  <td>整个网段可达</td>
+                  <td class="us"><strong>单服务、单隧道</strong>，按需开放</td>
+                </tr>
+                <tr>
+                  <th scope="row">身份</th>
+                  <td>没有应用层身份</td>
+                  <td>一次配置，长期信任</td>
+                  <td class="us"><strong>设备令牌 + 隧道令牌</strong></td>
+                </tr>
+                <tr>
+                  <th scope="row">撤销</th>
+                  <td>关端口、改 NAT</td>
+                  <td>吊销整套配置</td>
+                  <td class="us"><strong>秒级撤销</strong>，心跳回收</td>
+                </tr>
+                <tr>
+                  <th scope="row">证书</th>
+                  <td>手动申请、手动续期</td>
+                  <td>不管证书</td>
+                  <td class="us"><strong>HTTPS 自动签发</strong></td>
+                </tr>
+                <tr>
+                  <th scope="row">审计</th>
+                  <td>几乎没有</td>
+                  <td>有限连接日志</td>
+                  <td class="us"><strong>登录、建代理、拒绝、撤销</strong></td>
+                </tr>
+                <tr>
+                  <th scope="row">上手成本</th>
+                  <td>会配置路由器</td>
+                  <td>会维护 VPN</td>
+                  <td class="us"><strong>装客户端，确认三次</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="capabilities">
+      <div class="shell">
+        <div class="section-head reveal">
+          <div>
+            <p class="kicker">服务模板</p>
+            <h2>一条隧道，接八类服务。</h2>
+          </div>
+          <p class="lede">模板预填端口、协议与风险提示。你只需要确认本机服务在跑，平台负责公网入口、证书与访问边界。</p>
+        </div>
+        <div class="service-list reveal">
+          <div class="service-row">
+            <div class="service-name"><svg viewBox="0 0 20 20" fill="none"><path d="M3 5.5h14v9H3v-9Zm0 0 7 5 7-5" stroke="currentColor" stroke-width="1.4"/></svg>Web 应用</div>
+            <div class="service-port">3000 / 8080</div>
+            <div class="service-route">https://name.n.yunti.uno</div>
+            <div class="service-note">自动 HTTPS · 站点级隔离</div>
+          </div>
+          <div class="service-row">
+            <div class="service-name"><svg viewBox="0 0 20 20" fill="none"><rect x="3" y="4" width="14" height="9" rx="1" stroke="currentColor" stroke-width="1.4"/><path d="M7 16h6M10 13v3" stroke="currentColor" stroke-width="1.4"/></svg>远程桌面</div>
+            <div class="service-port">3389</div>
+            <div class="service-route">nexgate.yunti.uno:remotePort</div>
+            <div class="service-note risk">建议 IP 白名单 + 2FA</div>
+          </div>
+          <div class="service-row">
+            <div class="service-name"><svg viewBox="0 0 20 20" fill="none"><path d="m5 7 5-4 5 4v6l-5 4-5-4V7Z" stroke="currentColor" stroke-width="1.4"/><path d="m5 7 5 4 5-4M10 11v6" stroke="currentColor" stroke-width="1.4"/></svg>SSH</div>
+            <div class="service-port">22 / 2222</div>
+            <div class="service-route">TCP 公网端口</div>
+            <div class="service-note risk">建议仅密钥登录</div>
+          </div>
+          <div class="service-row">
+            <div class="service-name"><svg viewBox="0 0 20 20" fill="none"><rect x="3" y="4" width="14" height="5" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="3" y="11" width="14" height="5" rx="1" stroke="currentColor" stroke-width="1.4"/><path d="M6 6.5h.01M6 13.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>NAS / SMB</div>
+            <div class="service-port">445 / 5000</div>
+            <div class="service-route">TCP 或 HTTPS</div>
+            <div class="service-note risk">建议白名单</div>
+          </div>
+          <div class="service-row">
+            <div class="service-name"><svg viewBox="0 0 20 20" fill="none"><ellipse cx="10" cy="5" rx="6" ry="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M4 5v10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5M4 10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5" stroke="currentColor" stroke-width="1.4"/></svg>数据库</div>
+            <div class="service-port">3306 / 5432</div>
+            <div class="service-route">TCP 公网端口</div>
+            <div class="service-note risk">不要裸奔，务必白名单</div>
+          </div>
+          <div class="service-row">
+            <div class="service-name"><svg viewBox="0 0 20 20" fill="none"><path d="M6 4v12m0-4 6 4m-6-4 6-4m2 1v6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>游戏服务器</div>
+            <div class="service-port">3979 / 25565</div>
+            <div class="service-route">TCP + UDP</div>
+            <div class="service-note">适合联机与专用服</div>
+          </div>
+          <div class="service-row">
+            <div class="service-name"><svg viewBox="0 0 20 20" fill="none"><rect x="3" y="6" width="11" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="m14 9 3-2v6l-3-2" stroke="currentColor" stroke-width="1.4"/></svg>摄像头 / NVR</div>
+            <div class="service-port">554 / 8000</div>
+            <div class="service-route">HTTP 或 TCP</div>
+            <div class="service-note">按需开放，访问留痕</div>
+          </div>
+          <div class="service-row">
+            <div class="service-name"><svg viewBox="0 0 20 20" fill="none"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="10" r="6" stroke="currentColor" stroke-width="1.4"/></svg>自定义 TCP/UDP</div>
+            <div class="service-port">任意本机端口</div>
+            <div class="service-route">平台分配 remotePort</div>
+            <div class="service-note">适合内部工具与临时演示</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="shell">
+        <div class="section-head reveal">
+          <div>
+            <p class="kicker">三步</p>
+            <h2>从本机服务到公网，<br />只发生三件事。</h2>
+          </div>
+          <p class="lede">没有路由器后台，没有 NAT 规则，也没有手写证书。客户端负责连接，平台负责入口与授权。</p>
+        </div>
+        <div class="steps reveal">
+          <article class="step">
+            <span class="step-index">STEP 01 / DEVICE</span>
+            <h3>登录并登记设备</h3>
+            <p>第一次登录会生成独立设备令牌。平台记录用户、设备、来源 IP 与到期时间，共享 frps token 无法冒充代理。</p>
+            <span class="step-chip"><i></i>设备级授权</span>
+          </article>
+          <article class="step">
+            <span class="step-index">STEP 02 / TUNNEL</span>
+            <h3>选模板，创建隧道</h3>
+            <p>确认本机端口、公网域名或远程端口。风险模板会提示白名单与 2FA，创建前再一次确认，不把测试入口留在公网。</p>
+            <span class="step-chip"><i></i>代理名与端口预登记</span>
+          </article>
+          <article class="step">
+            <span class="step-index">STEP 03 / ACCESS</span>
+            <h3>打开公网入口</h3>
+            <p>平台下发 frpc 配置，自动申请证书、写入站点。撤销时同一链路回收代理、证书与端口，frpc 心跳会收到拒绝。</p>
+            <span class="step-chip"><i></i>可撤销、可审计</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="shell">
+        <div class="section-head reveal">
+          <div>
+            <p class="kicker">控制面</p>
+            <h2>隧道不是黑盒，它是方向盘。</h2>
+          </div>
+          <p class="lede">客户端把服务、授权、流量与证书放在同一处。你看到的不只是“在线”，还有谁被允许、为什么被拒绝、什么时候失效。</p>
+        </div>
+        <div class="demo-wrap reveal">
+          <div class="demo-tabs" role="tablist" aria-label="产品界面视图">
+            <button class="demo-tab" role="tab" aria-selected="true" data-panel="services">服务编排</button>
+            <button class="demo-tab" role="tab" aria-selected="false" data-panel="policy">访问策略</button>
+            <button class="demo-tab" role="tab" aria-selected="false" data-panel="audit">审计记录</button>
+          </div>
+          <div class="app" aria-label="Nexgate Windows 客户端界面示意">
+            <div class="app-bar">
+              <span class="app-dots"><i></i><i></i><i></i></span>
+              <span class="app-title"><b>Nexgate</b> / Windows Connector</span>
+              <span class="app-shortcuts"><span>⌘ K</span><span>设置</span></span>
+            </div>
+            <div class="app-body">
+              <aside class="app-side">
+                <div class="app-brand">
+                  <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M7 25V7h8.4c6 0 10.1 2.7 10.1 9s-4.1 9-10.1 9H7Z" stroke="#5eead4" stroke-width="1.8"/><circle cx="24" cy="16" r="2.2" fill="#5eead4"/></svg>
+                  <b>NEXGATE</b>
+                </div>
+                <div class="app-nav">
+                  <span class="on"><i></i>我的服务</span>
+                  <span><i></i>运行日志</span>
+                  <span><i></i>设备授权</span>
+                  <span><i></i>设置</span>
+                </div>
+                <div class="app-side-foot">frpc PID 20700<br />心跳 10s · 在线</div>
+              </aside>
+              <div class="app-main">
+                <div class="app-main-head">
+                  <h3 id="demoTitle">我的服务</h3>
+                  <span class="pill">已连接</span>
+                </div>
+
+                <div class="demo-panel" id="panel-services" role="tabpanel">
+                  <div class="svc-item">
+                    <div class="svc-top"><b>家庭 NAS</b><span class="state">在线</span></div>
+                    <div class="svc-endpoint">https://nas.n.yunti.uno → 127.0.0.1:5000</div>
+                    <div class="svc-meta"><span>证书 89 天</span><span>今日 42 MB</span><span>HTTPS</span></div>
+                  </div>
+                  <div class="svc-item">
+                    <div class="svc-top"><b>Windows 远程桌面</b><span class="state">在线</span></div>
+                    <div class="svc-endpoint">nexgate.yunti.uno:20000 → 127.0.0.1:3389</div>
+                    <div class="svc-meta"><span>白名单 3 条</span><span>今日 0 B</span><span>TCP</span></div>
+                  </div>
+                  <div class="svc-item">
+                    <div class="svc-top"><b>开发预览</b><span class="state">待启动</span></div>
+                    <div class="svc-endpoint">dev.n.yunti.uno → 127.0.0.1:3000</div>
+                    <div class="svc-meta"><span>证书自动</span><span>今日 0 B</span><span>HTTP</span></div>
+                  </div>
+                  <p class="empty-note">界面示意。真实客户端会显示 PID、在线状态、今日流量与证书到期时间。</p>
+                </div>
+
+                <div class="demo-panel" id="panel-policy" role="tabpanel" hidden>
+                  <div class="policy-box"><b>来源 IP 白名单 <span>TCP / HTTP</span></b><p>仅允许 127.0.0.1 与办公室固定 IP。HTTP 站点由 Nginx allow/deny 校验，TCP 由 frps NewUserConn 校验。</p></div>
+                  <div class="policy-box"><b>两步验证 <span>TOTP</span></b><p>6 位、30 秒时间窗，同一验证码不可重放。恢复码只存 SHA-256，使用一次即失效。</p></div>
+                  <div class="policy-box"><b>代理与端口预登记 <span>NEW PROXY</span></b><p>代理名、类型、域名、远程端口必须与平台记录一致，否则 frps 拒绝创建。</p></div>
+                  <p class="empty-note">界面示意。策略在创建服务时确认，也可以随时在控制台调整。</p>
+                </div>
+
+                <div class="demo-panel" id="panel-audit" role="tabpanel" hidden>
+                  <div class="audit-line"><i></i><span><b>device_login</b> allow · zifang / X-BOOKS<br />来源 IP 已记录</span></div>
+                  <div class="audit-line"><i></i><span><b>tunnel_create</b> allow · nas.n.yunti.uno<br />代理 t-2aadc8e1</span></div>
+                  <div class="audit-line deny"><i></i><span><b>frps_ping</b> deny · 设备令牌已撤销<br />frpc 收到 Pong error，代理下线</span></div>
+                  <div class="audit-line"><i></i><span><b>http_access</b> deny · 来源不在白名单<br />Nginx 403</span></div>
+                  <p class="empty-note">界面示意。管理端可按用户、设备、代理与原因筛选审计记录。</p>
+                </div>
+              </div>
+              <aside class="app-rail">
+                <div class="rail-label">TODAY / 运行概览</div>
+                <div class="rail-stat"><span>在线服务</span><b>2 / 3</b></div>
+                <div class="rail-stat"><span>今日流量</span><b>42 MB</b></div>
+                <div class="rail-stat"><span>证书到期</span><b>89 天</b></div>
+                <div class="rail-label" style="margin-top:22px">RECENT / 最近事件</div>
+                <div class="audit-line"><i></i><span><b>frpc</b> 连接成功<br />心跳 10s</span></div>
+                <div class="audit-line"><i></i><span><b>cert</b> 证书有效<br />自动续期</span></div>
+                <div class="audit-line deny"><i></i><span><b>access</b> 非白名单拒绝<br />来源已记录</span></div>
+              </aside>
+            </div>
+          </div>
+          <div class="proof-row">
+            <div class="proof"><b>5 秒轮询</b><span>撤销后客户端立即停止 frpc</span></div>
+            <div class="proof"><b>10 秒心跳</b><span>服务端兜底，最迟下一次心跳断开</span></div>
+            <div class="proof"><b>自动拉起</b><span>frpc 退出后守护线程恢复</span></div>
+            <div class="proof"><b>启动去重</b><span>并发登录只保留一个 frpc</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="security">
+      <div class="shell">
+        <div class="security-grid">
+          <div class="security-copy reveal">
+            <p class="kicker">边界</p>
+            <h2>门可以打开，<br />但钥匙不能复制。</h2>
+            <p>NexGate 不把“连上了”当作结束。每个设备、每条隧道、每次访问都要能回答：是谁、被允许做什么、什么时候失效。</p>
+            <p class="lede">共享 frps token 不足以注册代理；非登记代理名与远程端口会被拒绝；设备撤销后，既有连接也会在下一次心跳被切断。</p>
+            <div class="revoke">
+              <span class="revoke-label">REVOKE / 撤销链路</span>
+              <div class="revoke-line" aria-hidden="true"></div>
+              <div class="revoke-points">
+                <span><b>0s</b>管理端撤销设备</span>
+                <span><b>≈3s</b>心跳被拒</span>
+                <span><b>NEXT</b>代理下线 · 端口拒绝</span>
+              </div>
+            </div>
+          </div>
+          <ol class="defense-list reveal">
+            <li><span class="dnum">01</span><div><b>设备级授权</b><span>每个设备独立令牌。共享 token 直连会被拒绝，代理必须来自已登记设备。</span></div><em>DEVICE TOKEN</em></li>
+            <li><span class="dnum">02</span><div><b>代理预登记</b><span>代理名、类型、域名与远程端口在创建时写入平台，运行时逐项校验。</span></div><em>PROXY ALLOWLIST</em></li>
+            <li><span class="dnum">03</span><div><b>双令牌</b><span>设备令牌负责登录，隧道令牌负责代理。撤销设备后，心跳返回错误。</span></div><em>TUNNEL TOKEN</em></li>
+            <li><span class="dnum">04</span><div><b>访问边界</b><span>IPv4/CIDR 白名单与 TOTP 2FA。HTTP 由站点校验，TCP 由 frps 校验来源。</span></div><em>IP + 2FA</em></li>
+            <li><span class="dnum">05</span><div><b>留痕与回收</b><span>登录、建代理、拒绝、撤销写入审计。删除服务时同步回收证书、Nginx 与端口。</span></div><em>AUDIT</em></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="shell">
+        <div class="section-head reveal">
+          <div>
+            <p class="kicker">放在哪里</p>
+            <h2>不是每个服务，<br />都需要公网 IP。</h2>
+          </div>
+          <p class="lede">从家里的 NAS 到临时演示，NexGate 适合“只想让少数人访问”的场景。入口可以很小，边界可以很硬。</p>
+        </div>
+        <div class="cases reveal">
+          <article class="case">
+            <h3>家庭 NAS 与媒体库</h3>
+            <p>不在路由器上开放 445，也不把 NAS 直接暴露成公网 IP。用 HTTPS 域名访问管理界面，按需开启文件服务。</p>
+            <span class="case-endpoint">nas.n.yunti.uno → 127.0.0.1:5000</span>
+          </article>
+          <article class="case">
+            <h3>远程办公与运维</h3>
+            <p>RDP、SSH 只对授权设备和来源 IP 开放。设备丢失时撤销令牌，既有连接在下一次心跳被切断。</p>
+            <span class="case-endpoint">nexgate.yunti.uno:20000 → 3389</span>
+          </article>
+          <article class="case">
+            <h3>开发预览与客户演示</h3>
+            <p>把本地 3000 端口变成带证书的预览域名。演示结束删除隧道，证书与端口一起回收，不留临时入口。</p>
+            <span class="case-endpoint">demo.n.yunti.uno → 127.0.0.1:3000</span>
+          </article>
+          <article class="case">
+            <h3>小团队游戏与摄像头</h3>
+            <p>TCP 与 UDP 都能接。联机服、NVR 或内部工具不必共用一台公网主机，访问权限收在平台。</p>
+            <span class="case-endpoint">game.n.yunti.uno → 3979/UDP</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="opensource">
+      <div class="shell">
+        <div class="oss">
+          <div class="reveal">
+            <p class="kicker">开源</p>
+            <h2>代码、协议和边界，都摊在桌面上。</h2>
+            <p>NexGate 的服务端 Agent 与 Windows 客户端以 GPL-3.0 发布。你可以连接现有控制台，也可以把整条链路部署到自己的服务器。</p>
+            <div class="oss-links">
+              <a class="oss-link" href="https://github.com/thinkbugs/Nexgate" target="_blank" rel="noopener"><b>GitHub 仓库</b><small>服务端 + 客户端 + 部署文档</small><span class="arr">↗</span></a>
+              <a class="oss-link" href="https://github.com/thinkbugs/Nexgate/releases/latest" target="_blank" rel="noopener"><b>最新 Release</b><small>Windows x64 · 1.1.1</small><span class="arr">↗</span></a>
+              <a class="oss-link" href="https://nexgate.yunti.uno/login.html" target="_blank" rel="noopener"><b>在线控制台</b><small>nexgate.yunti.uno</small><span class="arr">↗</span></a>
+              <a class="oss-link" href="https://github.com/thinkbugs/Nexgate/blob/main/BAOTA-DEPLOY.md" target="_blank" rel="noopener"><b>自托管部署</b><small>frps · Nginx · systemd</small><span class="arr">↗</span></a>
+            </div>
+          </div>
+          <div class="code reveal">
+            <div class="code-top"><i></i>nexgate / quickstart</div>
+            <pre><code><span class="c"># 1. 在服务器上运行控制面</span>
+<span class="k">systemctl</span> status frps-agent
+
+<span class="c"># 2. 在 Windows 安装客户端</span>
+<span class="s">Nexgate_1.1.1_x64-setup.exe</span>
+
+<span class="c"># 3. 选择模板，确认本机端口</span>
+<span class="c">#    自动获得 HTTPS 域名或公网端口</span></code></pre>
+            <div class="code-foot"><span>GPL-3.0 · Windows 10/11 x64</span><span>约 7.6 MB</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <div class="shell cta-inner reveal">
+        <p class="kicker">下一项服务</p>
+        <h2>把下一项服务，接到门后。</h2>
+        <p>下载 Windows 客户端，或先打开在线控制台看看。默认控制台是 nexgate.yunti.uno，站点后缀是 *.n.yunti.uno。</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary btn-lg" href="https://github.com/thinkbugs/Nexgate/releases/latest" target="_blank" rel="noopener">下载 Windows 客户端</a>
+          <a class="btn btn-lg" href="https://nexgate.yunti.uno/login.html" target="_blank" rel="noopener">打开在线控制台</a>
+        </div>
+        <p class="cta-note">Windows 10/11 x64 · 约 7.6 MB · 需要平台授权账号</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="回到顶部">
+            <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" stroke="#39404d"/><path d="M11 28V12h7.2c6.4 0 10.8 3.1 10.8 8s-4.4 8-10.8 8H11Z" stroke="#5eead4" stroke-width="1.8"/><path d="M20 20h10" stroke="#5eead4" stroke-width="1.8"/><circle cx="30" cy="20" r="2.2" fill="#5eead4"/></svg>
+            <span class="brand-text"><b>NEXGATE</b><small>枢纽之门</small></span>
+          </a>
+          <p>Nexus + Gate，连接枢纽之门。把本机服务安全地带到公网，而不是把整台机器暴露出去。</p>
+        </div>
+        <div class="footer-col">
+          <h3>产品</h3>
+          <a href="#why">为什么</a>
+          <a href="#capabilities">服务模板</a>
+          <a href="#how">工作方式</a>
+          <a href="#security">安全边界</a>
+        </div>
+        <div class="footer-col">
+          <h3>资源</h3>
+          <a href="https://github.com/thinkbugs/Nexgate" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/thinkbugs/Nexgate/releases/latest" target="_blank" rel="noopener">Release</a>
+          <a href="https://github.com/thinkbugs/Nexgate/blob/main/BAOTA-DEPLOY.md" target="_blank" rel="noopener">部署文档</a>
+          <a href="https://nexgate.yunti.uno/login.html" target="_blank" rel="noopener">在线控制台</a>
+        </div>
+        <div class="footer-col">
+          <h3>联系</h3>
+          <a href="mailto:nexgate@yunti.uno">nexgate@yunti.uno</a>
+          <a href="https://github.com/thinkbugs" target="_blank" rel="noopener">thinkbugs</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 NexGate · 枢纽之门 · GPL-3.0</span>
+        <span>Windows Connector · Linux Gate · <a href="#top">回到顶部 ↑</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const header = document.getElementById('header');
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    function onScroll() {
+      header.classList.toggle('scrolled', window.scrollY > 16);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    menuToggle.addEventListener('click', () => {
+      const open = header.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menuToggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+    });
+    mobileMenu.addEventListener('click', (event) => {
+      if (event.target.closest('a')) {
+        header.classList.remove('open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.setAttribute('aria-label', '打开菜单');
+      }
+    });
+
+    const services = {
+      nas: { name: 'NAS 管理界面', local: '127.0.0.1:5000', kind: 'HTTP · 内网服务', public: 'nas.n.yunti.uno', mode: 'HTTPS 443', cert: '证书有效' },
+      rdp: { name: 'Windows 远程桌面', local: '127.0.0.1:3389', kind: 'TCP · 3389', public: 'nexgate.yunti.uno:20000', mode: 'TCP 20000', cert: '白名单 3 条' },
+      ssh: { name: 'OpenSSH Server', local: '127.0.0.1:2222', kind: 'TCP · 2222', public: 'nexgate.yunti.uno:20003', mode: 'TCP 20003', cert: '密钥登录' },
+      game: { name: 'OpenTTD Dedicated', local: '127.0.0.1:3979', kind: 'UDP · 3979', public: 'game.n.yunti.uno', mode: 'UDP 3979', cert: '端口已登记' }
+    };
+    const svcTabs = [...document.querySelectorAll('.svc-tab')];
+    const svcName = document.getElementById('svcName');
+    const svcLocal = document.getElementById('svcLocal');
+    const svcKind = document.getElementById('svcKind');
+    const svcPublic = document.getElementById('svcPublic');
+    const svcMode = document.getElementById('svcMode');
+    const svcCert = document.getElementById('svcCert');
+
+    svcTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        svcTabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+        const s = services[tab.dataset.service];
+        svcName.textContent = s.name;
+        svcLocal.textContent = s.local;
+        svcKind.textContent = s.kind;
+        svcPublic.textContent = s.public;
+        svcMode.textContent = s.mode;
+        svcCert.textContent = s.cert;
+      });
+    });
+
+    const demoTabs = [...document.querySelectorAll('.demo-tab')];
+    const demoPanels = [...document.querySelectorAll('.demo-panel')];
+    const demoTitles = { services: '我的服务', policy: '访问策略', audit: '审计记录' };
+    const demoTitle = document.getElementById('demoTitle');
+
+    demoTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        demoTabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+        demoPanels.forEach((panel) => { panel.hidden = panel.id !== `panel-${tab.dataset.panel}`; });
+        demoTitle.textContent = demoTitles[tab.dataset.panel];
+      });
+    });
+
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    tabs.forEach((tab) => {
+      tab.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        const group = [...tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]')];
+        const index = group.indexOf(tab);
+        const next = group[(index + (event.key === 'ArrowRight' ? 1 : -1) + group.length) % group.length];
+        next.focus();
+        next.click();
+        event.preventDefault();
+      });
+    });
+  </script>
+</body>
+</html>
