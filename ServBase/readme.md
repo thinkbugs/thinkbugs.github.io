@@ -5,7 +5,7 @@ ServBase 的产品落地页，发布在 GitHub Pages 的 `/ServBase/` 目录。
 - `index.html`：单页内容与结构
 - `assets/style.css`：设计系统、布局与响应式样式
 - `assets/app.js`：滚动入场、移动端菜单、GitHub Releases 最新版本与安装包信息
-- `assets/servbase.png` / `logo-256.png` / `favicon.png` / `og.png`：品牌与分享图
+- `assets/logo-256.png` / `favicon.png` / `og.png`：品牌与分享图
 
 ## 本地预览
 
