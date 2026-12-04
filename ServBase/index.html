@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ServBase · 把本地全栈开发环境装进一个工作台</title>
+  <meta name="description" content="ServBase 是面向 Windows 的本地全栈开发环境管理器：Nginx、PHP、Node.js、Python、MySQL、PostgreSQL、Redis 与 AI 助手，一键安装、统一启停，原生运行，不依赖 Docker。" />
+  <meta name="theme-color" content="#f6f8ff" />
+  <meta name="keywords" content="ServBase,本地开发环境,Nginx,PHP,Node.js,MySQL,PostgreSQL,Redis,Tauri,开发环境管理" />
+  <link rel="canonical" href="https://thinkbugs.github.io/ServBase/" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/logo-256.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ServBase" />
+  <meta property="og:title" content="ServBase · 把本地全栈开发环境装进一个工作台" />
+  <meta property="og:description" content="Nginx、PHP、Node.js、数据库、缓存与 AI 助手，一键安装、统一启停。原生运行，不依赖 Docker。" />
+  <meta property="og:url" content="https://thinkbugs.github.io/ServBase/" />
+  <meta property="og:image" content="https://thinkbugs.github.io/ServBase/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://thinkbugs.github.io/ServBase/assets/og.png" />
+  <link rel="stylesheet" href="assets/style.css" />
+  <script>document.documentElement.classList.add('js');</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ServBase",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "softwareVersion": "5.1.0",
+    "url": "https://thinkbugs.github.io/ServBase/",
+    "image": "https://thinkbugs.github.io/ServBase/assets/og.png",
+    "description": "ServBase 是面向 Windows 的本地全栈开发环境管理器，提供 Web 服务器、语言运行时、数据库、缓存与 AI 助手的统一安装与启停。",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+    "license": "https://github.com/thinkbugs/ServBase/blob/main/LICENSE",
+    "author": { "@type": "Organization", "name": "ServBase" }
+  }
+  </script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-logo" viewBox="0 0 32 32"><path d="M27 9.2C27 5.8 23 3.4 18.6 3.4 13 3.4 8.7 6.1 8.7 10.4c0 4.3 4.5 5.4 9.5 6.5 5.2 1.1 9.1 2.5 9.1 5.9 0 4.3-4.4 7-9.9 7-4.6 0-8.1-2.1-8.1-5.4" fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.2 2.3 3.4 5.2 3.4 8.5S14.2 18.2 12 20.5C9.8 18.2 8.6 15.3 8.6 12S9.8 5.8 12 3.5Z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.8 8.4 4.4L12 12.6 3.6 8.2 12 3.8Z"/><path d="m4.4 12 7.6 4 7.6-4M4.4 15.8 12 19.8l7.6-4"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="6.4" rx="2"/><rect x="3.5" y="13.6" width="17" height="6.4" rx="2"/><path d="M7 7.2h.01M7 16.8h.01M11 7.2h4M11 16.8h4"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 7.5-5 4.5 5 4.5M15.5 7.5l5 4.5-5 4.5M13.4 4.5l-2.8 15"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></symbol>
+  <symbol id="i-cache" viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Z"/><path d="M4 12.2 12 16.7l8-4.5M4 16.8 12 21.3l8-4.5"/></symbol>
+  <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M9.5 4.2c0-1.3 1.1-2.2 2.5-2.2s2.5.9 2.5 2.2c0 .7-.3 1.2-.3 1.6h3.3c.9 0 1.6.7 1.6 1.6v3.1c.4 0 .9-.3 1.6-.3 1.3 0 2.3 1 2.3 2.4s-1 2.4-2.3 2.4c-.7 0-1.2-.3-1.6-.3v3.5c0 .9-.7 1.6-1.6 1.6h-3.6c0-.4.3-1 .3-1.7 0-1.4-1-2.4-2.4-2.4S9.4 16.6 9.4 18c0 .7.3 1.3.3 1.7H6.1c-.9 0-1.6-.7-1.6-1.6v-3.5c.4 0 .9.3 1.6.3 1.3 0 2.4-1 2.4-2.4S7.4 10.1 6.1 10.1c-.7 0-1.2.3-1.6.3V7.4c0-.9.7-1.6 1.6-1.6h3.7c0-.4-.3-.9-.3-1.6Z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2.8 1.9 5.4 5.4 1.9-5.4 1.9-1.9 5.4-1.9-5.4-5.4-1.9 5.4-1.9L12 2.8Z"/><path d="m19 15.3.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9.9-2.4Z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 2.5 5 13.6h5.7L9.9 21.5 18.8 9.7h-6l.4-7.2Z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11.2M7.6 10.7 12 15.1l4.4-4.4M4.5 19.5h15"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13.5 6.5 19 12l-5.5 5.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.4 4.4L19 6.8"/></symbol>
+  <symbol id="i-win" viewBox="0 0 24 24"><path d="M4 5.9 10.7 5v6.4H4V5.9Zm0 12.2 6.7.9V12.6H4v5.5ZM12 4.8 20 3.6v7.8h-8V4.8Zm0 7.8h8v7.8l-8-1.2V12.6Z"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.8c-2.6.6-3.2-1.1-3.2-1.1-.4-1.1-1-1.4-1-1.4-.9-.6.1-.6.1-.6.9.1 1.4.9 1.4.9.8 1.4 2.2 1 2.7.8.1-.6.3-1 .6-1.3-2.1-.2-4.3-1-4.3-4.6 0-1 .4-1.8 1-2.5-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.7 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.5 1 2.5 0 3.6-2.2 4.4-4.3 4.6.3.3.6.9.6 1.8v2.6c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5v-2a2.5 2.5 0 0 0-2.5-2.5H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10.5" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></symbol>
+  <symbol id="i-windows" viewBox="0 0 24 24"><path d="M4 5.9 10.7 5v6.4H4V5.9Zm0 12.2 6.7.9V12.6H4v5.5ZM12 4.8 20 3.6v7.8h-8V4.8Zm0 7.8h8v7.8l-8-1.2V12.6Z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5c2.5-.8 5-.8 8 .8 3-1.6 5.5-1.6 8-.8v13c-2.5-.8-5-.8-8 .8-3-1.6-5.5-1.6-8-.8v-13Z"/><path d="M12 6.3v13"/></symbol>
+</svg>
+
+<header class="site-header" id="header">
+  <div class="shell nav-shell">
+    <a class="brand" href="#top" aria-label="ServBase 首页">
+      <img class="brand-mark" src="assets/logo-256.png" alt="" width="30" height="30" />
+      <span class="brand-text"><b>ServBase</b><small>LOCAL DEV, ONE DESK</small></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#features">功能</a>
+      <a href="#ai">AI 配置</a>
+      <a href="#stack">技术栈</a>
+      <a href="#start">快速开始</a>
+      <a href="#download">更新</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-ghost nav-gh" href="https://github.com/thinkbugs/ServBase" target="_blank" rel="noopener">
+        <svg class="ico"><use href="#i-gh"/></svg>GitHub
+      </a>
+      <a class="btn btn-primary nav-download" href="#download">
+        <svg class="ico"><use href="#i-download"/></svg>下载
+      </a>
+    </div>
+    <button class="menu-toggle" id="menuToggle" aria-label="打开菜单" aria-expanded="false" aria-controls="mobileMenu">
+      <svg class="ico ico-menu"><use href="#i-menu"/></svg>
+      <svg class="ico ico-close"><use href="#i-close"/></svg>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu" hidden>
+    <a href="#features">功能</a>
+    <a href="#ai">AI 配置</a>
+    <a href="#stack">技术栈</a>
+    <a href="#start">快速开始</a>
+    <a href="#download">下载</a>
+    <a href="https://github.com/thinkbugs/ServBase" target="_blank" rel="noopener">GitHub</a>
+    <a class="btn btn-primary" href="#download" data-close-menu>下载 Windows 版</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="hero-grid"></div>
+      <div class="hero-glow hero-glow-a"></div>
+      <div class="hero-glow hero-glow-b"></div>
+    </div>
+    <div class="shell hero-shell">
+      <div class="hero-copy">
+        <a class="pill" href="https://github.com/thinkbugs/ServBase/releases" target="_blank" rel="noopener">
+          <span class="pill-dot"></span>ServBase 5.1 已发布 · 新增 AI 项目分析
+          <svg class="ico"><use href="#i-arrow"/></svg>
+        </a>
+        <h1>把整个本地开发环境，<br /><span class="grad">装进一个工作台</span></h1>
+        <p class="hero-lead">Nginx、PHP、Node.js、Python、数据库、缓存与 AI 助手，一键安装、统一启停。原生运行，不依赖 Docker，也不用再折腾命令行。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="https://github.com/thinkbugs/ServBase/releases/latest" data-download-link>
+            <svg class="ico"><use href="#i-windows"/></svg>
+            <span>下载 Windows 版</span>
+          </a>
+          <a class="btn btn-secondary btn-lg" href="https://github.com/thinkbugs/ServBase" target="_blank" rel="noopener">
+            <svg class="ico"><use href="#i-gh"/></svg>查看源码
+          </a>
+        </div>
+        <div class="hero-meta">
+          <span><svg class="ico"><use href="#i-check"/></svg>免费开源 · BSD 3-Clause</span>
+          <span><svg class="ico"><use href="#i-windows"/></svg>Windows 10 / 11 x64</span>
+          <span><svg class="ico"><use href="#i-cpu"/></svg>内置 Node 运行时</span>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="app-window">
+          <div class="win-bar">
+            <span class="win-brand"><img src="assets/logo-256.png" alt="" /><b>ServBase</b></span>
+            <span class="win-title">仪表盘</span>
+            <span class="win-controls"><i></i><i></i><i></i></span>
+          </div>
+          <div class="win-body">
+            <aside class="win-rail">
+              <div class="rail-brand"><img src="assets/logo-256.png" alt="" /><b>ServBase</b></div>
+              <div class="rail-item active"><svg class="ico"><use href="#i-grid"/></svg><span>仪表盘</span></div>
+              <div class="rail-item"><svg class="ico"><use href="#i-globe"/></svg><span>站点</span></div>
+              <div class="rail-item"><svg class="ico"><use href="#i-layers"/></svg><span>启动组</span></div>
+              <div class="rail-label">Web 服务器</div>
+              <div class="rail-item"><svg class="ico"><use href="#i-server"/></svg><span>Nginx</span></div>
+              <div class="rail-label">语言 &amp; 运行时</div>
+              <div class="rail-item"><svg class="ico"><use href="#i-code"/></svg><span>Node.js</span></div>
+              <div class="rail-item"><svg class="ico"><use href="#i-code"/></svg><span>PHP</span></div>
+              <div class="rail-label">数据库</div>
+              <div class="rail-item"><svg class="ico"><use href="#i-db"/></svg><span>MySQL</span></div>
+              <div class="rail-item"><svg class="ico"><use href="#i-cache"/></svg><span>Redis</span></div>
+            </aside>
+            <div class="win-col">
+              <div class="col-head"><b>站点</b><span>＋</span></div>
+              <div class="site-row active"><span class="site-badge">N</span><div><b>next-shop</b><small>Node.js · 3000</small></div></div>
+              <div class="site-row"><span class="site-badge php">P</span><div><b>laravel-api</b><small>PHP 8.4 · 8000</small></div></div>
+              <div class="site-row"><span class="site-badge static">W</span><div><b>docs-site</b><small>静态 · 80</small></div></div>
+              <div class="site-row"><span class="site-badge db">M</span><div><b>admin-tools</b><small>PHP 8.3 · 80</small></div></div>
+            </div>
+            <div class="win-main">
+              <div class="main-head"><div><b>总览</b><small>服务状态、站点与快捷入口</small></div><span class="live-dot">实时</span></div>
+              <div class="stat-grid">
+                <div class="stat"><small>运行中服务</small><b>6</b><span class="trend">稳定</span></div>
+                <div class="stat"><small>站点</small><b>12</b><span>本周 +2</span></div>
+                <div class="stat"><small>已安装模块</small><b>23</b><span>8 个运行时</span></div>
+                <div class="stat"><small>启动组</small><b>4</b><span>一键切换</span></div>
+              </div>
+              <div class="win-panels">
+                <div class="panel">
+                  <div class="panel-head"><b>服务状态</b><span>全部模块</span></div>
+                  <div class="svc"><span class="status-dot on"></span><b>Nginx</b><small>1.31.10</small><em>运行中</em></div>
+                  <div class="svc"><span class="status-dot on"></span><b>Node.js</b><small>24.20.0</small><em>运行中</em></div>
+                  <div class="svc"><span class="status-dot off"></span><b>MySQL</b><small>8.4.6</small><em class="muted">已停止</em></div>
+                  <div class="svc"><span class="status-dot on"></span><b>Redis</b><small>7.4.2</small><em>运行中</em></div>
+                </div>
+                <div class="panel ai-panel">
+                  <div class="panel-head"><b><svg class="ico"><use href="#i-spark"/></svg>AI 建议</b><span>项目分析</span></div>
+                  <p>检测到 <b>next-shop</b> 使用 PostgreSQL 与 pnpm，已生成服务配置清单。</p>
+                  <div class="tag-row"><span>Next.js</span><span>Node 24</span><span>PostgreSQL</span></div>
+                  <div class="mini-btn">查看配置清单</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="float-card float-card-a">
+          <span class="float-ico"><svg class="ico"><use href="#i-bolt"/></svg></span>
+          <div><b>一键启停</b><small>服务状态实时同步</small></div>
+        </div>
+        <div class="float-card float-card-b">
+          <span class="float-ico green"><svg class="ico"><use href="#i-check"/></svg></span>
+          <div><b>站点已就绪</b><small>next-shop.test</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="shell trust-strip">
+      <span>构建于成熟的服务管理层之上</span>
+      <div class="trust-items">
+        <b>Tauri 2</b><i></i><b>Rust + WebView2</b><i></i><b>Vue 3</b><i></i><b>Node sidecar</b><i></i><b>插件市场</b><i></i><b>深浅色主题</b>
+      </div>
+    </div>
+  </section>
+
+  <section class="section features" id="features">
+    <div class="shell">
+      <header class="section-head reveal">
+        <span class="eyebrow">核心能力</span>
+        <h2>环境管理，应该像用一个 App 一样简单</h2>
+        <p>把安装、配置、启停和排查收进同一个工作台。所有服务原生运行在你的机器上，不经过容器，也不污染系统。</p>
+      </header>
+      <div class="bento">
+        <article class="card card-wide reveal">
+          <div class="card-copy">
+            <span class="card-tag">工作台</span>
+            <h3>三栏工作台，信息各就各位</h3>
+            <p>站点、启动组、模块纵向排布，详情在右侧展开。左侧收起即图标栏，保持专注，也保留随手切换的能力。</p>
+            <ul class="ticks">
+              <li><svg class="ico"><use href="#i-check"/></svg>站点与服务状态同屏可见</li>
+              <li><svg class="ico"><use href="#i-check"/></svg>深色 / 浅色主题与窗口状态记忆</li>
+              <li><svg class="ico"><use href="#i-check"/></svg>托盘常驻，服务数量一目了然</li>
+            </ul>
+          </div>
+          <div class="mini-workbench" aria-hidden="true">
+            <div class="mw-rail"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+            <div class="mw-col"><span class="active"></span><span></span><span></span><span></span></div>
+            <div class="mw-main">
+              <span class="mw-hero"></span>
+              <div class="mw-stat"><i></i><i></i><i></i></div>
+              <span class="mw-line"></span>
+              <span class="mw-line short"></span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <span class="icon-chip"><svg class="ico"><use href="#i-globe"/></svg></span>
+          <h3>站点即配置</h3>
+          <p>域名、协议、端口、运行时与根目录集中填写，hosts 自动维护，切换项目不再改配置。</p>
+          <div class="domain-list">
+            <span>next-shop.test <em>Node</em></span>
+            <span>laravel-api.test <em>PHP</em></span>
+            <span>docs.test <em>静态</em></span>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <span class="icon-chip"><svg class="ico"><use href="#i-server"/></svg></span>
+          <h3>服务即开关</h3>
+          <p>Nginx、MySQL、Redis 等模块统一安装、启动、停止与查看日志；多版本共存，随时切换。</p>
+          <div class="switch-list">
+            <span><i class="dot on"></i>Nginx 1.31<em class="pill-on">运行中</em></span>
+            <span><i class="dot on"></i>Redis 7.4<em class="pill-on">运行中</em></span>
+            <span><i class="dot off"></i>MySQL 8.4<em class="pill-off">已停止</em></span>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <span class="icon-chip"><svg class="ico"><use href="#i-puzzle"/></svg></span>
+          <h3>插件市场</h3>
+          <p>官方与第三方插件源按需扩展，Kafka、SQL Server、llama.cpp 等模块安装即用。</p>
+          <div class="market-row">
+            <span><b>K</b>Kafka</span><span><b class="v">L</b>llama.cpp</span><span><b class="o">O</b>OpenSearch</span>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <span class="icon-chip"><svg class="ico"><use href="#i-spark"/></svg></span>
+          <h3>AI 读懂你的项目</h3>
+          <p>发一句项目路径，自动识别框架、包管理器、端口与依赖，列出所需服务并给出一键操作。</p>
+          <div class="mini-plan">
+            <span><i class="dot on"></i>Node.js<em>已安装</em></span>
+            <span><i class="dot off"></i>PostgreSQL<em>待配置</em></span>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <span class="icon-chip"><svg class="ico"><use href="#i-bolt"/></svg></span>
+          <h3>原生、轻量、可预期</h3>
+          <p>基于 Tauri 2 + WebView2，界面与系统资源占用克制；服务直接运行在本机，日志与端口都可控。</p>
+          <div class="tag-row"><span>Tauri 2</span><span>Rust</span><span>Vue 3</span><span>WebView2</span></div>
+        </article>
+        <article class="card reveal">
+          <span class="icon-chip"><svg class="ico"><use href="#i-globe"/></svg></span>
+          <h3>25+ 界面语言</h3>
+          <p>简体中文、English、日本語、Français 等界面语言，跟随系统或随时切换。</p>
+          <div class="tag-row"><span>中文</span><span>English</span><span>日本語</span><span>Deutsch</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="ai-section" id="ai">
+    <div class="ai-bg" aria-hidden="true"></div>
+    <div class="shell ai-shell">
+      <div class="ai-copy reveal">
+        <span class="eyebrow light">AI 助手</span>
+        <h2>告诉 AI 项目在哪，<br />剩下的交给 ServBase</h2>
+        <p>内置项目分析会读取清单、锁文件、环境变量与启动脚本，推断技术栈与端口，生成可执行的服务配置清单。已安装的数据库与缓存可以一键启动，缺失的组件直接进入安装页。</p>
+        <ul class="ticks light">
+          <li><svg class="ico"><use href="#i-check"/></svg>支持 Next.js、Vue、Laravel、Django、Spring、Go 等常见栈</li>
+          <li><svg class="ico"><use href="#i-check"/></svg>识别 MySQL、PostgreSQL、MongoDB、Redis 与 S3 对象存储</li>
+          <li><svg class="ico"><use href="#i-check"/></svg>可接入 DeepSeek、Kimi、通义千问、OpenAI 或本地 Ollama</li>
+        </ul>
+        <a class="btn btn-light" href="https://github.com/thinkbugs/ServBase/releases/latest" target="_blank" rel="noopener">
+          下载体验<svg class="ico"><use href="#i-arrow"/></svg>
+        </a>
+      </div>
+      <div class="ai-chat reveal" aria-hidden="true">
+        <div class="chat-head">
+          <span class="chat-avatar"><svg class="ico"><use href="#i-spark"/></svg></span>
+          <div><b>ServBase AI</b><small>项目配置助手</small></div>
+          <span class="chat-model">DeepSeek</span>
+        </div>
+        <div class="chat-body">
+          <div class="bubble user">C:\code\next-shop　根据这个项目，配置好需要的服务</div>
+          <div class="bubble ai">
+            <p>已分析项目 <b>next-shop</b></p>
+            <div class="chat-meta">Next.js · pnpm · 建议端口 3000</div>
+            <div class="chat-plan">
+              <span><i class="dot on"></i>Node.js<em>已安装</em></span>
+              <span><i class="dot on"></i>Nginx<em>已安装</em></span>
+              <span><i class="dot off"></i>PostgreSQL<em>待配置</em></span>
+            </div>
+            <div class="chat-actions"><span>打开项目目录</span><span class="primary">启动已安装服务</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section stack" id="stack">
+    <div class="shell">
+      <header class="section-head reveal">
+        <span class="eyebrow">技术栈</span>
+        <h2>一套完整的本地技术栈</h2>
+        <p>Web 服务器、语言运行时、数据库、缓存、搜索与对象存储，多版本并存，按项目自由组合。</p>
+      </header>
+      <div class="stack-grid">
+        <article class="stack-card reveal">
+          <h3><svg class="ico"><use href="#i-server"/></svg>Web 服务器</h3>
+          <div class="pills"><span>Nginx</span><span>Apache</span><span>Caddy</span><span>FrankenPHP</span><span>Http Serve</span></div>
+        </article>
+        <article class="stack-card reveal">
+          <h3><svg class="ico"><use href="#i-code"/></svg>语言 &amp; 运行时</h3>
+          <div class="pills"><span>PHP</span><span>Node.js</span><span>Python</span><span>Java</span><span>Go</span><span>Ruby</span><span>Rust</span><span>.NET</span><span>Deno</span><span>Bun</span></div>
+        </article>
+        <article class="stack-card reveal">
+          <h3><svg class="ico"><use href="#i-db"/></svg>数据库</h3>
+          <div class="pills"><span>MySQL</span><span>MariaDB</span><span>PostgreSQL</span><span>MongoDB</span><span>ClickHouse</span><span>Neo4j</span></div>
+        </article>
+        <article class="stack-card reveal">
+          <h3><svg class="ico"><use href="#i-cache"/></svg>缓存 &amp; 消息</h3>
+          <div class="pills"><span>Redis</span><span>Memcached</span><span>RabbitMQ</span><span>etcd</span></div>
+        </article>
+        <article class="stack-card reveal">
+          <h3><svg class="ico"><use href="#i-grid"/></svg>搜索 &amp; 向量</h3>
+          <div class="pills"><span>Elasticsearch</span><span>Meilisearch</span><span>Typesense</span><span>Qdrant</span></div>
+        </article>
+        <article class="stack-card reveal">
+          <h3><svg class="ico"><use href="#i-layers"/></svg>对象存储 &amp; 网络</h3>
+          <div class="pills"><span>MinIO</span><span>RustFS</span><span>Cloudflare Tunnel</span><span>DNS</span><span>FTP</span><span>Mailpit</span><span>mkcert</span></div>
+        </article>
+      </div>
+      <p class="stack-note reveal">插件市场还可继续扩展：Kafka、SQL Server、达梦、MySQL Cluster、llama.cpp、命令快捷方式等。</p>
+    </div>
+  </section>
+
+  <section class="section start" id="start">
+    <div class="shell">
+      <header class="section-head reveal">
+        <span class="eyebrow">快速开始</span>
+        <h2>下载、选择、开工</h2>
+        <p>安装包自带 Node 运行时与全部桌面依赖，不需要预装开发环境。</p>
+      </header>
+      <div class="steps">
+        <article class="step reveal">
+          <span class="step-no">01</span>
+          <span class="icon-chip"><svg class="ico"><use href="#i-download"/></svg></span>
+          <h3>安装 ServBase</h3>
+          <p>下载 Windows 安装包并完成安装。首次启动会引导选择常用技术栈，不需要管理员常驻。</p>
+        </article>
+        <article class="step reveal">
+          <span class="step-no">02</span>
+          <span class="icon-chip"><svg class="ico"><use href="#i-puzzle"/></svg></span>
+          <h3>准备所需模块</h3>
+          <p>在模块页安装 Nginx、PHP、Node.js 或数据库版本；也可以在插件市场添加新的服务。</p>
+        </article>
+        <article class="step reveal">
+          <span class="step-no">03</span>
+          <span class="icon-chip"><svg class="ico"><use href="#i-bolt"/></svg></span>
+          <h3>建站并启动</h3>
+          <p>创建站点、填写根目录与运行时，一键启动服务。域名与 hosts 自动维护，马上开始写代码。</p>
+        </article>
+      </div>
+      <div class="start-cta reveal">
+        <a class="btn btn-primary btn-lg" href="https://github.com/thinkbugs/ServBase/releases/latest" data-download-link>
+          <svg class="ico"><use href="#i-windows"/></svg><span>下载 Windows 版</span>
+        </a>
+        <span>免费开源 · 更新通过 GitHub Releases 分发</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section download" id="download">
+    <div class="shell">
+      <div class="download-card reveal">
+        <div class="download-glow" aria-hidden="true"></div>
+        <div class="download-brand">
+          <img src="assets/logo-256.png" alt="ServBase" width="88" height="88" />
+          <div>
+            <span class="eyebrow">下载</span>
+            <h2>在你的机器上，<br />开始下一个项目</h2>
+          </div>
+        </div>
+        <div class="download-info">
+          <div class="release-line">
+            <span class="release-pill" data-release-tag>最新版本</span>
+            <span data-release-meta>Windows x64 · NSIS 安装包</span>
+          </div>
+          <p>安装包内置 Node 运行时与桌面依赖。数据目录为 <code>C:\ProgramData\ServBase</code>，升级不会影响已有项目。</p>
+          <div class="download-actions">
+            <a class="btn btn-primary btn-lg" href="https://github.com/thinkbugs/ServBase/releases/latest" data-download-link>
+              <svg class="ico"><use href="#i-download"/></svg><span>下载安装包</span>
+            </a>
+            <a class="btn btn-secondary btn-lg" href="https://github.com/thinkbugs/ServBase/releases" target="_blank" rel="noopener">
+              发行说明<svg class="ico"><use href="#i-arrow"/></svg>
+            </a>
+          </div>
+          <div class="download-notes">
+            <span><svg class="ico"><use href="#i-windows"/></svg>Windows 10 / 11 x64</span>
+            <span><svg class="ico"><use href="#i-lock"/></svg>BSD 3-Clause 开源</span>
+            <span><svg class="ico"><use href="#i-cpu"/></svg>内置 Node</span>
+          </div>
+          <div class="digest" data-release-digest hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section faq">
+    <div class="shell faq-shell">
+      <header class="section-head reveal">
+        <span class="eyebrow">常见问题</span>
+        <h2>关于 ServBase</h2>
+      </header>
+      <div class="faq-list reveal">
+        <details>
+          <summary>ServBase 收费吗？</summary>
+          <p>免费且开源，遵循 BSD 3-Clause 许可证。源码、发行包与问题反馈都在 <a href="https://github.com/thinkbugs/ServBase" target="_blank" rel="noopener">GitHub</a>。</p>
+        </details>
+        <details>
+          <summary>需要预先安装 Node.js 或 MySQL 吗？</summary>
+          <p>不需要。安装包内置 Node 运行时与桌面依赖，Nginx、数据库等服务在应用内按需安装。安装包本身不需要 Docker。</p>
+        </details>
+        <details>
+          <summary>支持哪些系统？</summary>
+          <p>当前发布 Windows x64 版本，面向 Windows 10 / 11。桌面壳基于 Tauri 2，macOS 与 Linux 构建目标保留，会在后续版本提供。</p>
+        </details>
+        <details>
+          <summary>我的配置和数据放在哪里？</summary>
+          <p>数据目录为 <code>C:\ProgramData\ServBase</code>，站点与模块配置、下载的服务运行时都在这里。卸载应用不会删除你的项目代码。</p>
+        </details>
+        <details>
+          <summary>如何获取更新？</summary>
+          <p>在应用内「关于我们 → 检查更新」，会读取 GitHub Releases 的最新版本；有新版本时可直接前往下载安装包。</p>
+        </details>
+        <details>
+          <summary>和 ServBay、Laragon 有什么关系？</summary>
+          <p>ServBase 基于开源项目 <a href="https://github.com/xpf0000/FlyEnv" target="_blank" rel="noopener">FlyEnv</a> 的服务层重构，桌面端迁移至 Tauri 2，界面与交互重新设计；与 ServBay、Laragon 没有关联。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="shell footer-shell">
+    <div class="footer-brand">
+      <a class="brand" href="#top">
+        <img class="brand-mark" src="assets/logo-256.png" alt="" width="32" height="32" />
+        <span class="brand-text"><b>ServBase</b><small>本地全栈开发环境</small></span>
+      </a>
+      <p>把 Nginx、PHP、Node.js、数据库与 AI 助手装进一个工作台。</p>
+      <div class="footer-badges"><span>BSD 3-Clause</span><span>Tauri 2</span><span>Windows x64</span></div>
+    </div>
+    <div class="footer-links">
+      <div>
+        <h4>产品</h4>
+        <a href="#features">功能</a>
+        <a href="#ai">AI 配置</a>
+        <a href="#stack">技术栈</a>
+        <a href="#download">下载</a>
+      </div>
+      <div>
+        <h4>资源</h4>
+        <a href="https://github.com/thinkbugs/ServBase" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/thinkbugs/ServBase/releases" target="_blank" rel="noopener">发行版本</a>
+        <a href="https://github.com/thinkbugs/ServBase/issues" target="_blank" rel="noopener">问题反馈</a>
+        <a href="https://github.com/xpf0000/FlyEnv" target="_blank" rel="noopener">上游 FlyEnv</a>
+      </div>
+      <div>
+        <h4>许可</h4>
+        <a href="https://github.com/thinkbugs/ServBase/blob/main/LICENSE" target="_blank" rel="noopener">BSD 3-Clause</a>
+        <a href="https://github.com/thinkbugs/ServBase#readme" target="_blank" rel="noopener">项目说明</a>
+      </div>
+    </div>
+  </div>
+  <div class="shell footer-bottom">
+    <span>© <span data-year>2026</span> ServBase · Based on FlyEnv, rebuilt with Tauri 2.</span>
+    <span class="footer-status"><i></i>以 GitHub Releases 为准发布</span>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>
