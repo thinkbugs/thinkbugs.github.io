@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DavX · 把文件的主权装回你自己的设备</title>
+  <meta name="description" content="DavX 把电脑和手机变成属于你的 WebDAV 节点：双栏直传、节点互连、后台常驻。没有云账号，没有第三方中转；支持 Windows、macOS 与 Android。" />
+  <meta name="theme-color" content="#f6f8fc" />
+  <link rel="canonical" href="https://thinkbugs.github.io/DavX/" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="assets/davx-icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="DavX" />
+  <meta property="og:title" content="DavX · Your files. Your nodes. Your rules." />
+  <meta property="og:description" content="把每台设备变成一个 WebDAV 节点：双栏直传、节点互连、后台常驻。Local-first，无账号，无第三方中转。" />
+  <meta property="og:url" content="https://thinkbugs.github.io/DavX/" />
+  <meta property="og:image" content="https://thinkbugs.github.io/DavX/assets/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="DavX · Your files. Your nodes. Your rules." />
+  <meta name="twitter:description" content="把每台设备变成一个 WebDAV 节点。Local-first，无账号，无第三方中转。" />
+  <meta name="twitter:image" content="https://thinkbugs.github.io/DavX/assets/og.jpg" />
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="davx.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "DavX",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows, macOS, Android",
+    "softwareVersion": "0.3.2",
+    "url": "https://thinkbugs.github.io/DavX/",
+    "codeRepository": "https://github.com/thinkbugs/DavX",
+    "license": "https://opensource.org/licenses/MIT",
+    "downloadUrl": [
+      "https://github.com/thinkbugs/DavX/releases/download/v0.3.2/DavX-0.3.2-setup.exe",
+      "https://github.com/thinkbugs/DavX/releases/download/v0.3.2/DavX-0.3.2-macos-arm64.dmg",
+      "https://github.com/thinkbugs/DavX/releases/download/v0.3.2/DavX-0.3.2-android-arm64.apk"
+    ],
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "DavX 是 local-first 的 WebDAV 节点：每台设备内置标准 WebDAV 服务与双栏传输控制台，文件在节点之间直接流动。"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+
+  <header class="site-header" id="header">
+    <div class="shell nav-shell">
+      <a class="brand" href="#top" aria-label="DavX 首页">
+        <img src="assets/davx-icon.png" alt="" class="brand-mark" />
+        <span class="brand-text"><b>DavX</b><small>LOCAL-FIRST FILE NODES</small></span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#value">为什么</a>
+        <a href="#architecture">架构</a>
+        <a href="#capabilities">能力</a>
+        <a href="#downloads">平台</a>
+        <a href="#security">安全</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-ghost nav-login" href="https://github.com/thinkbugs/DavX" rel="noopener">GitHub</a>
+        <a class="btn btn-primary" href="#downloads">下载 0.3.2</a>
+      </div>
+      <button class="menu-toggle" id="menuToggle" aria-label="打开菜单" aria-expanded="false"><span></span><span></span></button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#value">为什么</a>
+      <a href="#architecture">架构</a>
+      <a href="#capabilities">能力</a>
+      <a href="#downloads">平台</a>
+      <a href="#security">安全</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/thinkbugs/DavX" rel="noopener">GitHub</a>
+      <a class="btn btn-primary" href="#downloads">下载 0.3.2</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-mesh" aria-hidden="true"><i class="orb orb-a"></i><i class="orb orb-b"></i><i class="orb orb-c"></i><div class="grid"></div></div>
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow" data-reveal><span class="pulse"></span> DAVX · PERSONAL WEBDAV NODES</p>
+          <h1 data-reveal>把文件的主权，<br /><span class="grad">装回你自己的设备。</span></h1>
+          <p class="lede" data-reveal>DavX 把一台普通电脑或手机，变成属于你的 WebDAV 节点：双栏直传、节点互连、后台常驻。没有云账号，没有中转服务器——文件只在你和你的设备之间流动。</p>
+          <div class="hero-actions" data-reveal>
+            <a class="btn btn-primary btn-lg" href="#downloads">下载 0.3.2</a>
+            <a class="btn btn-soft btn-lg" href="https://github.com/thinkbugs/DavX" rel="noopener">在 GitHub 阅读源码 <span aria-hidden="true">↗</span></a>
+          </div>
+          <ul class="hero-facts" data-reveal>
+            <li><span>一个安装包</span>WebDAV 服务端 + 传输控制台</li>
+            <li><span>Windows · macOS · Android</span>桌面与手机，同一个节点</li>
+            <li><span>WebDAV / RFC 4918</span>标准 DAV 客户端直接挂载</li>
+            <li><span>Local-first</span>无账号 · 无第三方中转</li>
+          </ul>
+        </div>
+        <div class="hero-visual" data-reveal>
+          <div class="dx-stage">
+            <svg class="dx-links" viewBox="0 0 620 620" aria-hidden="true">
+              <path d="M92 96 C 180 150, 200 230, 300 270" />
+              <path d="M540 112 C 470 170, 440 230, 360 280" />
+              <path d="M120 520 C 200 470, 250 430, 290 390" />
+            </svg>
+            <div class="dx-console">
+              <div class="dx-bar">
+                <span class="dx-dots"><i></i><i></i><i></i></span>
+                <b>DavX</b><span class="dx-bar-sub">文件传输</span>
+                <em class="dx-live"><i></i>2 节点在线</em>
+              </div>
+              <div class="dx-panes">
+                <div class="dx-pane">
+                  <div class="dx-pane-head"><b>本机</b><span>Windows</span></div>
+                  <div class="dx-path">C:\Users\you\Documents</div>
+                  <div class="dx-rows">
+                    <div class="dx-row"><i class="dx-check"></i><span class="dx-folder"></span><b>Projects</b><em>—</em></div>
+                    <div class="dx-row is-on"><i class="dx-check on"></i><span class="dx-folder"></span><b>家庭备份</b><em>—</em></div>
+                    <div class="dx-row"><i class="dx-check"></i><span class="dx-folder"></span><b>Photos</b><em>—</em></div>
+                    <div class="dx-row"><i class="dx-check"></i><span class="dx-file"></span><b>Q4-计划.pdf</b><em>2.4M</em></div>
+                    <div class="dx-row is-on"><i class="dx-check on"></i><span class="dx-file"></span><b>手稿.md</b><em>18K</em></div>
+                    <div class="dx-row"><i class="dx-check"></i><span class="dx-file"></span><b>notes.txt</b><em>4K</em></div>
+                  </div>
+                </div>
+                <div class="dx-rail">
+                  <button type="button" tabindex="-1" aria-hidden="true">→</button>
+                  <span>发送</span>
+                  <button type="button" tabindex="-1" aria-hidden="true">←</button>
+                  <span>接收</span>
+                </div>
+                <div class="dx-pane">
+                  <div class="dx-pane-head"><b>远端</b><span>MacBook · 只读</span></div>
+                  <div class="dx-path">/Users/you/Shared</div>
+                  <div class="dx-rows">
+                    <div class="dx-row"><i class="dx-check"></i><span class="dx-folder"></span><b>设计稿</b><em>—</em></div>
+                    <div class="dx-row"><i class="dx-check"></i><span class="dx-folder"></span><b>交付</b><em>—</em></div>
+                    <div class="dx-row"><i class="dx-check"></i><span class="dx-file"></span><b>brand-guide.pdf</b><em>8.1M</em></div>
+                    <div class="dx-row"><i class="dx-check"></i><span class="dx-file"></span><b>notes.md</b><em>12K</em></div>
+                    <div class="dx-row"><i class="dx-check"></i><span class="dx-file"></span><b>avatar.png</b><em>640K</em></div>
+                    <div class="dx-row"><i class="dx-check"></i><span class="dx-file"></span><b>readme.txt</b><em>3K</em></div>
+                  </div>
+                </div>
+              </div>
+              <div class="dx-task">
+                <span class="dx-task-pill">server-side copy</span>
+                <div class="dx-progress"><i></i></div>
+                <b>72%</b>
+                <em>2 个任务</em>
+              </div>
+            </div>
+            <div class="dx-chip dx-chip-win">
+              <span class="dx-os w"></span><div><b>Windows</b><span>本机节点</span></div>
+            </div>
+            <div class="dx-chip dx-chip-mac">
+              <span class="dx-os a"></span><div><b>MacBook</b><span>成员 · 只读</span></div>
+            </div>
+            <div class="dx-chip dx-chip-phone">
+              <span class="dx-os d"></span><div><b>Pixel</b><span>手机节点</span></div>
+            </div>
+            <div class="dx-float dx-float-node">
+              <img src="assets/davx-icon.png" alt="" />
+              <div><b>node.davx.local</b><span><i></i>online · /dav</span></div>
+            </div>
+            <div class="dx-float dx-float-nocloud">
+              <span class="dx-cross">0</span>
+              <div><b>No cloud relay</b><span>文件不经过第三方</span></div>
+            </div>
+            <div class="dx-proto">WebDAV /dav</div>
+          </div>
+        </div>
+      </div>
+      <div class="shell hero-bottom dx-hero-foot">
+        <span>SCROLL TO EXPLORE</span>
+        <span>OPEN SOURCE · MIT · WEBDAV</span>
+      </div>
+    </section>
+
+    <section class="section dx-band" id="value">
+      <div class="shell">
+        <div class="section-head split" data-reveal>
+          <div>
+            <p class="eyebrow">WHY LOCAL-FIRST</p>
+            <h2>云盘把文件搬走了，<br />DavX 把文件放回原处。</h2>
+          </div>
+          <p class="head-side">云盘卖的是存储，代价是账号、订阅与迁移成本：文件先离开你的设备，再被客户端围起来。DavX 反过来——设备自己就是服务端，WebDAV 是唯一协议，文件在节点之间直接移动。</p>
+        </div>
+        <div class="flow" data-reveal>
+          <article class="flow-step">
+            <div class="flow-num">01</div>
+            <div class="flow-icon">◉</div>
+            <h3>你的设备</h3>
+            <p>文件原样留在本地：整个磁盘、某个目录，或手机里的照片与文档。没有上传副本，也没有“同步中”的等待。</p>
+            <div class="flow-meta">LOCAL FILES · 全盘 / 目录 · ANDROID 手机存储</div>
+          </article>
+          <div class="flow-line" aria-hidden="true"></div>
+          <article class="flow-step">
+            <div class="flow-num">02</div>
+            <div class="flow-icon">⌁</div>
+            <h3>DavX 节点</h3>
+            <p>一个安装包，内置 class 1/2 WebDAV 服务端与双栏控制台。谁能看、看哪里、是否只读，都在这里定义。</p>
+            <div class="flow-meta">EMBEDDED WEBDAV · 控制台 · 成员权限</div>
+          </article>
+          <div class="flow-line" aria-hidden="true"></div>
+          <article class="flow-step">
+            <div class="flow-num">03</div>
+            <div class="flow-icon">✦</div>
+            <h3>任意另一端</h3>
+            <p>另一台 DavX 节点、Explorer / Finder / Cyberduck，或者浏览器。用开放协议接入，而不是私有 SDK。</p>
+            <div class="flow-meta">PEER NODE · ANY DAV CLIENT · BROWSER</div>
+          </article>
+        </div>
+        <div class="dx-chain-note" data-reveal>
+          <span class="dx-chain-ico">⇄</span>
+          <div>
+            <b>搬运由服务端完成。</b>
+            <p>浏览器只负责下指令，文件字节不经过浏览器，也不落在第三方中转；直传发生在节点之间。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section capabilities" id="capabilities">
+      <div class="shell">
+        <div class="section-head split" data-reveal>
+          <div>
+            <p class="eyebrow">WHAT IT DOES</p>
+            <h2>六个能力，<br />组成一台“文件节点”。</h2>
+          </div>
+          <p class="head-side">不做全家桶。每个能力都围绕“文件在设备之间直接流动”这一件事，并且可以被标准协议替换。你可以只用它的 WebDAV，也可以用它完整的控制台。</p>
+        </div>
+        <div class="cap-grid">
+          <article class="cap-card" data-reveal>
+            <span class="cap-ico">⇄</span>
+            <h3>双栏直传</h3>
+            <p>两侧各选文件，点中间箭头。目录、批量、冲突策略一次处理；搬运在服务端完成，而不是经浏览器中转。</p>
+            <ul><li>服务端直复制</li><li>目录递归</li><li>覆盖 / 跳过 / 重命名</li></ul>
+          </article>
+          <article class="cap-card" data-reveal>
+            <span class="cap-ico">⌘</span>
+            <h3>节点互连</h3>
+            <p>每个 DavX 都是节点。桌面、手机、甚至一台闲置主机都能互连；没有中心服务器，也没有厂商目录。</p>
+            <ul><li>Peer WebDAV</li><li>局域网 / 公网</li><li>标准 Basic / TLS</li></ul>
+          </article>
+          <article class="cap-card" data-reveal>
+            <span class="cap-ico">⌂</span>
+            <h3>本机全盘</h3>
+            <p>桌面端直接浏览所有盘符与目录；Android 授权后浏览手机存储。本机文件不经过 WebDAV，直接读写。</p>
+            <ul><li>本机文件</li><li>手机存储</li><li>不经 WebDAV</li></ul>
+          </article>
+          <article class="cap-card" data-reveal>
+            <span class="cap-ico">◍</span>
+            <h3>成员与权限</h3>
+            <p>所有者加最多 20 个成员：独立密码、授权目录、只读开关。成员进不了控制台，只能访问被允许的 WebDAV 与文件通道。</p>
+            <ul><li>scrypt 哈希密码</li><li>目录白名单</li><li>只读</li></ul>
+          </article>
+          <article class="cap-card" data-reveal>
+            <span class="cap-ico">◐</span>
+            <h3>后台常驻</h3>
+            <p>关闭窗口只是隐藏到托盘（Windows / macOS）；Android 用前台服务保持节点。传输与远端访问在后台继续。</p>
+            <ul><li>系统托盘</li><li>Android 前台服务</li><li>登录自启（桌面）</li></ul>
+          </article>
+          <article class="cap-card" data-reveal>
+            <span class="cap-ico">⇪</span>
+            <h3>跨平台与更新</h3>
+            <p>Windows 安装包、macOS DMG、Android APK；Windows 后台静默安装更新。所有安装包与清单都从 GitHub Releases 发布。</p>
+            <ul><li>0.3.2</li><li>Apple Silicon / arm64</li><li>GitHub Releases + SHA-256</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dx-arch-section" id="architecture">
+      <div class="shell">
+        <div class="section-head split" data-reveal>
+          <div>
+            <p class="eyebrow">OPEN BY DESIGN</p>
+            <h2>一个节点，<br />三种角色。</h2>
+          </div>
+          <p class="head-side">存储、服务、传输都在同一台设备上完成。没有专有协议，也没有云端依赖；协议层可以单独使用，控制台只是它的一个客户端。</p>
+        </div>
+        <div class="dx-arch" data-reveal>
+          <article class="dx-layer">
+            <span class="dx-layer-tag">CLIENT</span>
+            <h3>任意客户端</h3>
+            <p>浏览器控制台、Explorer、Finder、Cyberduck，或者任何标准 DAV 客户端。</p>
+            <ul><li>浏览器</li><li>系统文件管理器</li><li>第三方 DAV 客户端</li></ul>
+          </article>
+          <div class="dx-arrow" aria-hidden="true">→</div>
+          <article class="dx-layer dx-layer-proto">
+            <span class="dx-layer-tag">PROTOCOL</span>
+            <h3>WebDAV /dav</h3>
+            <p>RFC 4918 的 class 1/2 方法：PROPFIND、GET/PUT、MKCOL、COPY/MOVE、LOCK。Basic / TLS 由你决定。</p>
+            <ul><li>PROPFIND · PUT · COPY</li><li>Range 下载</li><li>标准状态码</li></ul>
+          </article>
+          <div class="dx-arrow" aria-hidden="true">→</div>
+          <article class="dx-layer dx-layer-node">
+            <span class="dx-layer-tag">NODE</span>
+            <h3>DavX 节点</h3>
+            <p>节点存储、本机文件、成员权限与传输引擎。一个进程里同时是服务端和控制台后端。</p>
+            <ul><li>节点存储 / 本机文件</li><li>所有者 / 成员</li><li>服务端直传引擎</li></ul>
+          </article>
+          <div class="dx-arrow" aria-hidden="true">→</div>
+          <article class="dx-layer">
+            <span class="dx-layer-tag">OTHER SIDE</span>
+            <h3>另一端</h3>
+            <p>另一台 DavX、任何 WebDAV 服务端，或者一个只读的 DAV 视图。复制在两端之间完成。</p>
+            <ul><li>另一台 DavX</li><li>Nextcloud / 坚果云</li><li>任意 WebDAV</li></ul>
+          </article>
+        </div>
+        <div class="dx-arch-foot" data-reveal>
+          <span>THE UI IS JUST A CLIENT</span>
+          <p>关掉浏览器，节点仍在运行；桌面壳、手机 App、命令行客户端，都只是访问同一个 WebDAV 服务端的不同方式。文件格式与访问方式不锁定在 DavX 里。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dx-platforms-section" id="downloads">
+      <div class="shell">
+        <div class="section-head split" data-reveal>
+          <div>
+            <p class="eyebrow">RUN IT YOUR WAY</p>
+            <h2>一台设备，<br />一个节点。</h2>
+          </div>
+          <p class="head-side">同一个版本 0.3.2，三种安装形态。桌面端负责控制台与后台常驻，Android 把手机也变成节点。安装包未签名，请从本页或 GitHub Releases 下载并核对 SHA-256。</p>
+        </div>
+        <div class="dx-platforms">
+          <article class="dx-platform" data-reveal>
+            <div class="dx-platform-top">
+              <span class="dx-platform-ico win"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.6l8.4-1.2v8.1H3zM12.6 3.2L21 2v9.5h-8.4zM3 12.5h8.4v8.1L3 19.4zM12.6 12.5H21V22l-8.4-1.2z"/></svg></span>
+              <span class="dx-platform-badge">Recommended</span>
+            </div>
+            <h3>Windows</h3>
+            <p>NSIS 安装包，当前用户安装，无需管理员；托盘常驻，关闭窗口不中断传输。支持后台静默更新。</p>
+            <ul><li>Windows 10 / 11 · x64</li><li>安装到 <code>%LOCALAPPDATA%\DavX</code></li><li>静默安装更新</li></ul>
+            <a class="btn btn-primary btn-lg dx-download" href="https://github.com/thinkbugs/DavX/releases/download/v0.3.2/DavX-0.3.2-setup.exe" rel="noopener">下载安装包 <span aria-hidden="true">↓</span></a>
+            <span class="dx-file-name">DavX-0.3.2-setup.exe</span>
+          </article>
+          <article class="dx-platform" data-reveal>
+            <div class="dx-platform-top">
+              <span class="dx-platform-ico mac"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.7 12.9c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.2.8 1.1 1.7 2.3 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.2 0 2-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6-.1 0-2.5-1-2.5-3.7zM14.4 5.9c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.8 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.8-1.3z"/></svg></span>
+              <span class="dx-platform-badge quiet">Apple Silicon</span>
+            </div>
+            <h3>macOS</h3>
+            <p>原生 .app + DMG，Apple Silicon；托盘常驻。未签名/未公证，首次右键打开；首版手动更新。</p>
+            <ul><li>macOS 11+ · Apple Silicon</li><li>数据在 <code>~/Library/Application Support/com.davx.desktop</code></li><li>手动下载更新</li></ul>
+            <a class="btn btn-soft btn-lg dx-download" href="https://github.com/thinkbugs/DavX/releases/download/v0.3.2/DavX-0.3.2-macos-arm64.dmg" rel="noopener">下载 DMG <span aria-hidden="true">↓</span></a>
+            <span class="dx-file-name">DavX-0.3.2-macos-arm64.dmg</span>
+          </article>
+          <article class="dx-platform" data-reveal>
+            <div class="dx-platform-top">
+              <span class="dx-platform-ico android"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 5.6l-1.4-2.4c-.1-.2 0-.4.1-.5.2-.1.4 0 .5.1l1.4 2.5c1.1-.5 2.4-.8 3.7-.8s2.6.3 3.7.8l1.4-2.5c.1-.2.3-.2.5-.1.2.1.2.3.1.5l-1.4 2.4c1.6.9 2.7 2.4 2.9 4.2H4.3c.2-1.8 1.3-3.3 2.9-4.2zM8.5 7.5c.4 0 .7-.3.7-.7s-.3-.7-.7-.7-.7.3-.7.7.3.7.7.7zm7 0c.4 0 .7-.3.7-.7s-.3-.7-.7-.7-.7.3-.7.7.3.7.7.7zM4.3 10h15.4v7.2c0 .8-.6 1.4-1.4 1.4H5.7c-.8 0-1.4-.6-1.4-1.4V10z"/></svg></span>
+              <span class="dx-platform-badge quiet">Phone node</span>
+            </div>
+            <h3>Android</h3>
+            <p>手机本身就是一个 DavX 节点：内置 Node 服务、移动端单栏 UI、全盘文件访问与前台服务。arm64 侧载安装。</p>
+            <ul><li>Android 12+ · arm64</li><li>“所有文件访问” + 前台服务</li><li>首版手动下载</li></ul>
+            <a class="btn btn-soft btn-lg dx-download" href="https://github.com/thinkbugs/DavX/releases/download/v0.3.2/DavX-0.3.2-android-arm64.apk" rel="noopener">下载 APK <span aria-hidden="true">↓</span></a>
+            <span class="dx-file-name">DavX-0.3.2-android-arm64.apk</span>
+          </article>
+        </div>
+        <div class="dx-release" data-reveal>
+          <div class="dx-release-left">
+            <span class="dx-version">0.3.2</span>
+            <div><b>Current release</b><span>Windows setup · macOS DMG · Android APK</span></div>
+          </div>
+          <div class="dx-release-actions">
+            <a href="https://github.com/thinkbugs/DavX/releases/tag/v0.3.2" rel="noopener">Release notes</a>
+            <a href="https://github.com/thinkbugs/DavX/releases/latest/download/latest.json" rel="noopener">latest.json</a>
+            <a href="https://github.com/thinkbugs/DavX/releases/download/v0.3.2/DavX-0.3.2-macos-arm64.dmg.sha256" rel="noopener">SHA-256</a>
+          </div>
+        </div>
+        <p class="dx-download-note" data-reveal>安装包未做代码签名：Windows SmartScreen 可能提示“未知发布者”，macOS Gatekeeper 会提示未验证的开发者；请从本页或 GitHub Releases 获取，并核对清单中的 SHA-256。</p>
+      </div>
+    </section>
+
+    <section class="section security" id="security">
+      <div class="shell">
+        <div class="section-head split" data-reveal>
+          <div>
+            <p class="eyebrow">TRUST BY DESIGN</p>
+            <h2>先把边界写进产品，<br />再把它放到公网。</h2>
+          </div>
+          <p class="head-side">DavX 不假设“内网可信”。每一条默认值都从最小暴露开始，再由你显式打开；权限在服务端执行，任何界面都绕不过去。</p>
+        </div>
+        <div class="sec-grid">
+          <article class="sec-card" data-reveal><span>01</span><h3>默认只监听回环</h3><p>桌面端默认 127.0.0.1；切到局域网或公网必须显式设置，并建议同时改掉默认账号与密码。</p></article>
+          <article class="sec-card" data-reveal><span>02</span><h3>账号分层</h3><p>所有者拥有控制台；成员账号使用 scrypt 哈希密码、授权目录与只读约束，只能走 WebDAV / 文件通道。</p></article>
+          <article class="sec-card" data-reveal><span>03</span><h3>整机通道 opt-in</h3><p>“允许其他节点浏览本机文件”默认关闭；开启后按成员授权目录收敛，而不是默认暴露整盘。</p></article>
+          <article class="sec-card" data-reveal><span>04</span><h3>传输与凭据</h3><p>远端凭据只存服务端内存；公网访问请用 HTTPS 反向代理；安装包与清单的哈希可以独立核对。</p></article>
+        </div>
+        <div class="trust-note" data-reveal>
+          <p>DavX 0.3.2 仍是早期版本：安装包未签名；Windows 还没有真正的服务模式；macOS 与 Android 首版手动更新；Android 全盘访问只适合侧载。我们把限制写清楚，而不是用“企业级安全”一笔带过。</p>
+          <a href="https://github.com/thinkbugs/DavX#安全边界上线前必读" rel="noopener">阅读安全边界 <span>→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dx-use-section" id="use-cases">
+      <div class="shell">
+        <div class="section-head split" data-reveal>
+          <div>
+            <p class="eyebrow">WHERE IT FITS</p>
+            <h2>不是又一个网盘，<br />是把设备连成一张网。</h2>
+          </div>
+          <p class="head-side">当“文件在哪里”不再由云厂商决定，设备之间的关系就重新变得重要。DavX 适合那些既想要云端的方便、又不愿把文件交出去的人。</p>
+        </div>
+        <div class="dx-use-grid">
+          <article class="dx-use-card" data-reveal>
+            <span class="dx-use-num">01</span>
+            <h3>个人的跨设备文件空间</h3>
+            <p>手机、笔记本、家里的旧电脑各跑一个节点。照片留在手机，文档留在桌面，任何一端都能直接取用。</p>
+          </article>
+          <article class="dx-use-card" data-reveal>
+            <span class="dx-use-num">02</span>
+            <h3>家庭与工作室的私有存储</h3>
+            <p>一台闲置主机变成家庭节点；家人用成员账号只读访问共享目录，不必把文件上传到任何云。</p>
+          </article>
+          <article class="dx-use-card" data-reveal>
+            <span class="dx-use-num">03</span>
+            <h3>团队的局域网交换</h3>
+            <p>在同一网络里，两台 DavX 互相挂载、服务端直传；大文件不占用浏览器，也不走公网。</p>
+          </article>
+          <article class="dx-use-card" data-reveal>
+            <span class="dx-use-num">04</span>
+            <h3>现有 WebDAV 生态的一等公民</h3>
+            <p>Nextcloud、坚果云、NAS 或任何 DAV 服务都可以作为远端；DavX 也可以被它们挂载，协议是唯一的契约。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" id="vision">
+      <div class="cta-mesh" aria-hidden="true"></div>
+      <div class="shell cta-inner" data-reveal>
+        <p class="eyebrow">THE LOCAL-FIRST WEB</p>
+        <h2>下一代文件互联网，<br />不是更多云，<br /><span>而是更多节点。</span></h2>
+        <p>The web began as a network of peers. DavX is a small attempt to bring files back to that idea: an open protocol, local-first, any device a node. Your files. Your nodes. Your rules.</p>
+        <div class="cta-actions">
+          <a class="btn btn-white btn-lg" href="https://github.com/thinkbugs/DavX" rel="noopener">在 GitHub 参与</a>
+          <a class="btn btn-outline-light btn-lg" href="#downloads">下载 0.3.2</a>
+        </div>
+        <div class="cta-meta">OPEN SOURCE · MIT · WEBDAV · WINDOWS / MACOS / ANDROID</div>
+        <div class="dx-roadmap" aria-label="Roadmap">
+          <span>0.3.x · Windows 服务模式</span>
+          <span>macOS 登录项</span>
+          <span>Android 后台节点</span>
+          <span>同步 / 端到端</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dx-faq-section" id="faq">
+      <div class="shell">
+        <div class="section-head" data-reveal>
+          <p class="eyebrow">QUESTIONS, ANSWERED</p>
+          <h2>把问题问在前面。</h2>
+          <p>如果下面没有你的问题，去 GitHub Issues；这是一个开源项目，边界与实现都可以被检查。</p>
+        </div>
+        <div class="dx-faq" data-reveal>
+          <details>
+            <summary>它需要云服务器吗？</summary>
+            <p>不需要。每个 DavX 自己就是 WebDAV 服务端。跨公网访问可以用端口映射、frp/隧道或反向代理；如果暴露到公网，请使用 HTTPS 并设置强密码。</p>
+          </details>
+          <details>
+            <summary>它和 Nextcloud、坚果云是什么关系？</summary>
+            <p>DavX 是标准 WebDAV 节点，不是它们的替代应用。你可以把 Nextcloud、坚果云或 NAS 作为“远端”接入，也可以让它们挂载 DavX 的 <code>/dav/</code>。协议是唯一的契约。</p>
+          </details>
+          <details>
+            <summary>文件到底存在哪里？</summary>
+            <p>原文件留在你的设备；节点存储默认在应用数据目录，可在设置里改为任意目录。DavX 不提供云端存储，也不把文件传给我们。</p>
+          </details>
+          <details>
+            <summary>需要注册账号吗？</summary>
+            <p>不需要云账号。节点内有所有者与成员账号，只用于访问控制；密码在本地配置中保存，成员密码以 scrypt 哈希保存。</p>
+          </details>
+          <details>
+            <summary>免费吗？</summary>
+            <p>开源、MIT 许可，无账号、无订阅。自行承担设备与网络的成本。</p>
+          </details>
+          <details>
+            <summary>安全吗？可以直接放到公网吗？</summary>
+            <p>默认只监听 127.0.0.1，这是最小暴露；要放到公网，请显式切换监听地址、设置强密码、使用 HTTPS 反向代理，并优先使用只读成员账号。整机文件通道默认关闭。</p>
+          </details>
+          <details>
+            <summary>支持哪些平台？会自动更新吗？</summary>
+            <p>Windows 10/11（安装包）、macOS 11+ Apple Silicon（DMG）、Android 12+ arm64（APK）。Windows 支持后台静默安装更新；macOS 与 Android 首版手动下载更新。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top"><img src="assets/davx-icon.png" alt="" class="brand-mark" /><span class="brand-text"><b>DavX</b><small>LOCAL-FIRST FILE NODES</small></span></a>
+        <p>把每台设备变成一个 WebDAV 节点。文件在节点之间直接流动，不经过第三方中转。Your files. Your nodes. Your rules.</p>
+      </div>
+      <div class="footer-links">
+        <div><b>产品</b><a href="#value">为什么</a><a href="#architecture">架构</a><a href="#capabilities">能力</a><a href="#downloads">平台</a><a href="#security">安全</a></div>
+        <div><b>资源</b><a href="https://github.com/thinkbugs/DavX" rel="noopener">GitHub</a><a href="https://github.com/thinkbugs/DavX/releases" rel="noopener">Releases</a><a href="https://github.com/thinkbugs/DavX#readme" rel="noopener">文档</a><a href="https://github.com/thinkbugs/DavX/issues" rel="noopener">Issues</a></div>
+        <div><b>项目</b><a href="../">thinkbugs</a><a href="../">CallMind</a><a href="https://opensource.org/licenses/MIT" rel="noopener">MIT License</a></div>
+      </div>
+    </div>
+    <div class="shell footer-bottom"><span>© <span id="year">2026</span> DavX · a thinkbugs project</span><span>Built on open protocols, for people who own their files.</span></div>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>
