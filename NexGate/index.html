@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>NexGate 枢纽之门 · 把本机服务接到公网门前</title>
-  <meta name="description" content="NexGate 是一条只出不进的反向隧道。Windows 客户端把 NAS、远程桌面、SSH、数据库和游戏服务器接到 HTTPS 域名或公网端口，带设备授权、访问控制、撤销与审计。" />
+  <meta name="description" content="NexGate 是一条只出不进的反向隧道。Windows 与 macOS 客户端把 NAS、远程桌面、SSH、数据库和游戏服务器接到 HTTPS 域名或公网端口，带设备授权、访问控制、撤销与审计。" />
   <meta name="theme-color" content="#0b0e14" />
   <link rel="canonical" href="https://thinkbugs.github.io/NexGate/" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e14'/%3E%3Cpath d='M18 44V20h10c9 0 15 4 15 12s-6 12-15 12H18Z' fill='none' stroke='%235eead4' stroke-width='4'/%3E%3Ccircle cx='42' cy='32' r='4' fill='%235eead4'/%3E%3C/svg%3E" />
@@ -28,9 +28,9 @@
     "name": "NexGate 枢纽之门",
     "alternateName": "Nexgate",
     "applicationCategory": "NetworkingApplication",
-    "operatingSystem": "Windows 10, Windows 11",
+    "operatingSystem": "Windows 10, Windows 11, macOS 10.15+",
     "url": "https://thinkbugs.github.io/NexGate/",
-    "downloadUrl": "https://github.com/thinkbugs/Nexgate/releases/latest",
+    "downloadUrl": "https://github.com/thinkbugs/Nexgate/releases",
     "codeRepository": "https://github.com/thinkbugs/Nexgate",
     "license": "https://www.gnu.org/licenses/gpl-3.0.html",
     "description": "面向个人与小团队的反向连接网关：设备授权、自动 HTTPS、IP 白名单、2FA、撤销与审计。",
@@ -196,6 +196,13 @@
     .hero-copy h1 span { color: var(--teal); }
     .hero-copy .lede { max-width: 56ch; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .hero-code-link {
+      display: inline-flex; align-items: center; gap: 7px; margin-top: 17px;
+      font-size: 12.5px; color: var(--muted); border-bottom: 1px solid var(--line-soft);
+      padding-bottom: 2px; transition: color .2s, border-color .2s;
+    }
+    .hero-code-link:hover { color: var(--teal); border-color: var(--teal); }
+    .hero-code-link span { font-family: var(--mono); font-size: 10px; }
     .btn-lg { min-height: 50px; padding-inline: 23px; font-size: 14px; }
     .hero-facts {
       display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -646,9 +653,9 @@
       </nav>
       <div class="nav-actions">
         <a class="btn btn-ghost" href="https://nexgate.yunti.uno/login.html" target="_blank" rel="noopener">在线控制台</a>
-        <a class="btn btn-primary" href="https://github.com/thinkbugs/Nexgate/releases/latest" target="_blank" rel="noopener">
+        <a class="btn btn-primary" href="https://github.com/thinkbugs/Nexgate/releases" target="_blank" rel="noopener">
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          下载 Windows
+          下载客户端
         </a>
       </div>
       <button class="menu-toggle" id="menuToggle" aria-label="打开菜单" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span></button>
@@ -659,7 +666,8 @@
       <a href="#how">怎么接</a>
       <a href="#security">边界</a>
       <a href="#opensource">开源</a>
-      <a class="mobile-cta" href="https://github.com/thinkbugs/Nexgate/releases/latest" target="_blank" rel="noopener">下载 Windows 客户端</a>
+      <a class="mobile-cta" href="https://github.com/thinkbugs/Nexgate/releases/download/v1.1.1-yunti/Nexgate_1.1.1-x64-setup-yunti.exe" target="_blank" rel="noopener">下载 Windows 客户端</a>
+      <a class="mobile-cta" href="https://github.com/thinkbugs/Nexgate/releases/download/v1.1.1-macos/Nexgate_1.1.1-macos-universal.dmg" target="_blank" rel="noopener">下载 macOS 客户端</a>
       <a href="https://nexgate.yunti.uno/login.html" target="_blank" rel="noopener">打开在线控制台</a>
     </div>
   </header>
@@ -670,19 +678,20 @@
         <div class="hero-copy">
           <p class="kicker">NEXGATE · 只出不进的反向隧道</p>
           <h1>把你家里的服务，<br />接到<span>公网门前</span>。</h1>
-          <p class="lede">NexGate 让 Windows 客户端主动连向网关，把 NAS、远程桌面、SSH、数据库和游戏服务器，变成可撤销、可审计的 HTTPS 域名或公网端口。路由器不需要开放任何入站端口。</p>
+          <p class="lede">NexGate 让 Windows 与 macOS 客户端主动连向网关，把 NAS、远程桌面、SSH、数据库和游戏服务器，变成可撤销、可审计的 HTTPS 域名或公网端口。路由器不需要开放任何入站端口。</p>
           <div class="hero-actions">
-            <a class="btn btn-primary btn-lg" href="https://github.com/thinkbugs/Nexgate/releases/latest" target="_blank" rel="noopener">
+            <a class="btn btn-primary btn-lg" href="https://github.com/thinkbugs/Nexgate/releases/download/v1.1.1-yunti/Nexgate_1.1.1-x64-setup-yunti.exe" target="_blank" rel="noopener">
               <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
               下载 Windows 客户端
             </a>
-            <a class="btn btn-lg" href="https://github.com/thinkbugs/Nexgate" target="_blank" rel="noopener">
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 10.5 10.5 5.5M6.5 5.5h4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              查看开源仓库
+            <a class="btn btn-lg" href="https://github.com/thinkbugs/Nexgate/releases/download/v1.1.1-macos/Nexgate_1.1.1-macos-universal.dmg" target="_blank" rel="noopener">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              下载 macOS 客户端
             </a>
           </div>
+          <a class="hero-code-link" href="https://github.com/thinkbugs/Nexgate" target="_blank" rel="noopener">查看开源仓库 <span>↗</span></a>
           <ul class="hero-facts" aria-label="产品要点">
-            <li><b>Windows 10/11 x64</b>约 7.6 MB，安装即用</li>
+            <li><b>Windows / macOS</b>Windows x64 · macOS Universal</li>
             <li><b>出站连接</b>本机不开放入站端口</li>
             <li><b>HTTPS 自动证书</b>自定义三级域名</li>
             <li><b>GPL-3.0</b>服务端与客户端开源</li>
@@ -951,10 +960,10 @@
             <button class="demo-tab" role="tab" aria-selected="false" data-panel="policy">访问策略</button>
             <button class="demo-tab" role="tab" aria-selected="false" data-panel="audit">审计记录</button>
           </div>
-          <div class="app" aria-label="Nexgate Windows 客户端界面示意">
+          <div class="app" aria-label="Nexgate 桌面客户端界面示意">
             <div class="app-bar">
               <span class="app-dots"><i></i><i></i><i></i></span>
-              <span class="app-title"><b>Nexgate</b> / Windows Connector</span>
+              <span class="app-title"><b>Nexgate</b> / Desktop Connector</span>
               <span class="app-shortcuts"><span>⌘ K</span><span>设置</span></span>
             </div>
             <div class="app-body">
@@ -1102,10 +1111,10 @@
           <div class="reveal">
             <p class="kicker">开源</p>
             <h2>代码、协议和边界，都摊在桌面上。</h2>
-            <p>NexGate 的服务端 Agent 与 Windows 客户端以 GPL-3.0 发布。你可以连接现有控制台，也可以把整条链路部署到自己的服务器。</p>
+            <p>NexGate 的服务端 Agent 与 Windows / macOS 客户端以 GPL-3.0 发布。你可以连接现有控制台，也可以把整条链路部署到自己的服务器。</p>
             <div class="oss-links">
               <a class="oss-link" href="https://github.com/thinkbugs/Nexgate" target="_blank" rel="noopener"><b>GitHub 仓库</b><small>服务端 + 客户端 + 部署文档</small><span class="arr">↗</span></a>
-              <a class="oss-link" href="https://github.com/thinkbugs/Nexgate/releases/latest" target="_blank" rel="noopener"><b>最新 Release</b><small>Windows x64 · 1.1.1</small><span class="arr">↗</span></a>
+              <a class="oss-link" href="https://github.com/thinkbugs/Nexgate/releases" target="_blank" rel="noopener"><b>最新 Release</b><small>Windows + macOS · 1.1.1</small><span class="arr">↗</span></a>
               <a class="oss-link" href="https://nexgate.yunti.uno/login.html" target="_blank" rel="noopener"><b>在线控制台</b><small>nexgate.yunti.uno</small><span class="arr">↗</span></a>
               <a class="oss-link" href="https://github.com/thinkbugs/Nexgate/blob/main/BAOTA-DEPLOY.md" target="_blank" rel="noopener"><b>自托管部署</b><small>frps · Nginx · systemd</small><span class="arr">↗</span></a>
             </div>
@@ -1115,12 +1124,13 @@
             <pre><code><span class="c"># 1. 在服务器上运行控制面</span>
 <span class="k">systemctl</span> status frps-agent
 
-<span class="c"># 2. 在 Windows 安装客户端</span>
+<span class="c"># 2. 安装桌面客户端</span>
 <span class="s">Nexgate_1.1.1_x64-setup.exe</span>
+<span class="c"># 或 Nexgate_1.1.1-macos-universal.dmg</span>
 
 <span class="c"># 3. 选择模板，确认本机端口</span>
 <span class="c">#    自动获得 HTTPS 域名或公网端口</span></code></pre>
-            <div class="code-foot"><span>GPL-3.0 · Windows 10/11 x64</span><span>约 7.6 MB</span></div>
+            <div class="code-foot"><span>GPL-3.0 · Windows x64 · macOS Universal</span><span>约 7.6 / 21.7 MB</span></div>
           </div>
         </div>
       </div>
@@ -1130,12 +1140,13 @@
       <div class="shell cta-inner reveal">
         <p class="kicker">下一项服务</p>
         <h2>把下一项服务，接到门后。</h2>
-        <p>下载 Windows 客户端，或先打开在线控制台看看。默认控制台是 nexgate.yunti.uno，站点后缀是 *.n.yunti.uno。</p>
+        <p>下载 Windows 或 macOS 客户端，或先打开在线控制台看看。默认控制台是 nexgate.yunti.uno，站点后缀是 *.n.yunti.uno。</p>
         <div class="cta-actions">
-          <a class="btn btn-primary btn-lg" href="https://github.com/thinkbugs/Nexgate/releases/latest" target="_blank" rel="noopener">下载 Windows 客户端</a>
+          <a class="btn btn-primary btn-lg" href="https://github.com/thinkbugs/Nexgate/releases/download/v1.1.1-yunti/Nexgate_1.1.1-x64-setup-yunti.exe" target="_blank" rel="noopener">下载 Windows 客户端</a>
+          <a class="btn btn-lg" href="https://github.com/thinkbugs/Nexgate/releases/download/v1.1.1-macos/Nexgate_1.1.1-macos-universal.dmg" target="_blank" rel="noopener">下载 macOS 客户端</a>
           <a class="btn btn-lg" href="https://nexgate.yunti.uno/login.html" target="_blank" rel="noopener">打开在线控制台</a>
         </div>
-        <p class="cta-note">Windows 10/11 x64 · 约 7.6 MB · 需要平台授权账号</p>
+        <p class="cta-note">Windows x64 · macOS Universal · 需要平台授权账号</p>
       </div>
     </section>
   </main>
@@ -1160,7 +1171,7 @@
         <div class="footer-col">
           <h3>资源</h3>
           <a href="https://github.com/thinkbugs/Nexgate" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://github.com/thinkbugs/Nexgate/releases/latest" target="_blank" rel="noopener">Release</a>
+          <a href="https://github.com/thinkbugs/Nexgate/releases" target="_blank" rel="noopener">Release</a>
           <a href="https://github.com/thinkbugs/Nexgate/blob/main/BAOTA-DEPLOY.md" target="_blank" rel="noopener">部署文档</a>
           <a href="https://nexgate.yunti.uno/login.html" target="_blank" rel="noopener">在线控制台</a>
         </div>
@@ -1172,7 +1183,7 @@
       </div>
       <div class="footer-bottom">
         <span>© 2026 NexGate · 枢纽之门 · GPL-3.0</span>
-        <span>Windows Connector · Linux Gate · <a href="#top">回到顶部 ↑</a></span>
+        <span>Windows + macOS Connector · Linux Gate · <a href="#top">回到顶部 ↑</a></span>
       </div>
     </div>
   </footer>
