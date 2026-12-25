@@ -2,22 +2,31 @@ import { aiSettings, state } from './store.js';
 
 /* 后端可用性：本地 Python 服务支持 /api/*；GitHub Pages 静态版无后端 → 自动降级 */
 let backendOn = null;
+let healthInfo = null;
 
 export function backendAvailable() {
   return backendOn === true;
 }
 
+/** 桌面端（Tauri 本地完整服务）信息；非桌面或后端不可用返回 null */
+export function desktopInfo() {
+  return backendOn === true && healthInfo && healthInfo.desktop ? healthInfo : null;
+}
+
 export async function detectBackend() {
   if (window.__TED_STATIC__ === true) {
     backendOn = false;
+    healthInfo = null;
     return false;
   }
   try {
     const r = await fetch('api/health', { cache: 'no-store' });
     const d = await r.json();
     backendOn = !!(r.ok && d && d.ok);
+    healthInfo = backendOn ? d : null;
   } catch {
     backendOn = false;
+    healthInfo = null;
   }
   return backendOn;
 }
@@ -110,4 +119,24 @@ export async function lookupWord(word) {
       `· [${m.partOfSpeech}] ${(m.definitions || [])[0]?.definition || ''}`).join('\n');
     return `${e.word || word} ${ph}\n${defs}`;
   }).join('\n\n');
+}
+
+/* ---------------- 桌面端（Tauri 本地服务）：内容数据增量更新 & 应用更新 ---------------- */
+export async function desktopUpdateCheck(force = false) {
+  return getJSON(`api/desktop/update/check${force ? '?force=1' : ''}`);
+}
+export async function desktopUpdateStatus() {
+  return getJSON('api/desktop/update/status');
+}
+export async function desktopUpdateApply() {
+  return postJSON('api/desktop/update/apply', {});
+}
+export async function desktopAppStatus() {
+  return getJSON('api/desktop/app/status');
+}
+export async function desktopAppCheck() {
+  return postJSON('api/desktop/app/check', {});
+}
+export async function desktopAppInstall() {
+  return postJSON('api/desktop/app/install', {});
 }

@@ -174,7 +174,7 @@ export async function renderTalk(root, rawId, params = {}) {
             <span class="pill">${sentences.length ? `${sentences.length} 句` : '无 TED 字幕'}</span>
             <span class="pill">${viewTalk.hasChinese ? `中文 ${Math.round((viewTalk.coverage || 0) * 100)}%` : '英文原声'}</span>
             <span class="pill">${fmtDuration(viewTalk.durationMs)}</span>
-            <span class="pill">${viewTalk.youtubeId ? 'YouTube 外链' : (viewTalk.media || '').endsWith('.mp4') ? '本地 mp4' : '在线 HLS · hls.js'}</span>
+            <span class="pill" id="mediaPill">${viewTalk.youtubeId ? 'YouTube 外链' : (viewTalk.media || '').endsWith('.mp4') ? '本地 mp4' : '在线 HLS'}</span>
             <span class="spacer"></span>
             ${sentences.length ? `<span class="muted small">点击任意英文词可查词 · 点击句子可跳转</span>` : ''}
           </div>
@@ -366,7 +366,13 @@ export async function renderTalk(root, rawId, params = {}) {
     mediaMode = /\.mp4(\?|$)/.test(viewTalk.media) ? 'local' : 'local-audio';
   } else if (viewTalk.streamUrl) {
     const src = viewTalk.streamUrl;
-    if (window.Hls && window.Hls.isSupported()) {
+    // 仅 Apple WebKit（Safari / macOS WKWebView）优先原生 HLS；Chrome / Edge / Windows WebView2 继续使用 hls.js
+    const isAppleWebKit = /Apple/.test(navigator.vendor || '') && !/Chrome|Chromium|Edg|OPR/.test(navigator.userAgent || '');
+    const prefersNativeHls = isAppleWebKit && !!video.canPlayType('application/vnd.apple.mpegurl');
+    if (prefersNativeHls) {
+      video.src = src;
+      mediaMode = 'native';
+    } else if (window.Hls && window.Hls.isSupported()) {
       hls = new window.Hls({ capLevelToPlayerSize: true, maxBufferLength: 30 });
       hls.loadSource(src);
       hls.attachMedia(video);
@@ -396,6 +402,15 @@ export async function renderTalk(root, rawId, params = {}) {
   } else {
     showNotice('本场暂无可用媒体源', '可回到目录浏览其他演讲。');
     bigPlay?.classList.add('hide');
+  }
+
+  const mediaPill = root.querySelector('#mediaPill');
+  if (mediaPill) {
+    mediaPill.textContent = mediaMode === 'hls' ? '在线 HLS · hls.js'
+      : mediaMode === 'native' ? '在线 HLS · 原生'
+      : mediaMode === 'local' ? '本地 mp4'
+      : mediaMode === 'youtube' ? 'YouTube 外链'
+      : mediaPill.textContent;
   }
 
   // 事件绑定

@@ -3,7 +3,7 @@ import {
 } from './store.js';
 import { bindDialogs, openSettingsDialog } from './dialog.js';
 import { auth, initAuth, openAuthDialog } from './auth.js';
-import { detectBackend, backendAvailable } from './api.js';
+import { detectBackend, backendAvailable, desktopInfo, desktopUpdateCheck } from './api.js';
 import { renderHome } from './views/home.js';
 import { renderDiscover } from './views/discover.js';
 import { renderTalk } from './views/talk.js';
@@ -171,7 +171,18 @@ async function boot() {
   window.addEventListener('hashchange', renderRoute);
   if (!location.hash) location.hash = '#/home';
   await renderRoute();
-  window.__ted = { state, auth, user, renderRoute, openSettingsDialog, openAuthDialog, backendAvailable };
+  // 桌面端：启动后静默检查内容数据增量更新，有更新时提示前往用户中心一键应用
+  if (desktopInfo()) {
+    setTimeout(async () => {
+      try {
+        const r = await desktopUpdateCheck(false);
+        if (r && r.ok && r.updateAvailable) {
+          toast(`发现内容数据更新：${r.changes} 个文件（约 ${(r.bytes / 1048576).toFixed(1)} MB）· 可前往「我的 → 偏好与 AI」一键更新`, 6500);
+        }
+      } catch { /* 离线时忽略 */ }
+    }, 2400);
+  }
+  window.__ted = { state, auth, user, renderRoute, openSettingsDialog, openAuthDialog, backendAvailable, desktopInfo };
 }
 
 boot();

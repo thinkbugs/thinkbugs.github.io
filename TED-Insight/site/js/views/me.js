@@ -3,7 +3,11 @@ import {
   hasAIKey, topicZh, gradientFor, DEFAULT_SETTINGS,
 } from '../store.js';
 import { icon, talkCard, emptyState, staticNotice } from '../ui.js';
-import { thumbUrl, testAI, backendAvailable } from '../api.js';
+import {
+  thumbUrl, testAI, backendAvailable, desktopInfo,
+  desktopUpdateCheck, desktopUpdateStatus, desktopUpdateApply,
+  desktopAppStatus, desktopAppCheck, desktopAppInstall,
+} from '../api.js';
 import { openSettingsDialog } from '../dialog.js';
 import {
   auth, openAuthDialog, updateProfileLocal, logout, changePassword,
@@ -327,10 +331,177 @@ export async function renderMe(root, params = {}) {
     </div>`;
   }
 
+  function fmtBytes(n) {
+    const v = Number(n) || 0;
+    if (v >= 1048576) return `${(v / 1048576).toFixed(1)} MB`;
+    if (v >= 1024) return `${(v / 1024).toFixed(0)} KB`;
+    return `${v} B`;
+  }
+
+  function desktopCardHtml() {
+    const dt = desktopInfo();
+    if (!dt) return '';
+    return `<div class="settings-card" id="desktopCard">
+      <div class="section-head" style="margin-bottom:6px"><div><h3>桌面端：应用与数据更新</h3><div class="desc" style="margin-bottom:0">当前为桌面完整版（内置本地服务：账号同步、AI 深度解析、演讲稿工坊与数据增量更新）。应用更新来自 GitHub Releases（thinkbugs/TED-Insight）；数据更新只下载变更文件。</div></div>
+        <span class="badge ai">${icon('sparkles')} 桌面版 v${esc(dt.appVersion || '1.0.0')}</span></div>
+      <div class="kv-list" style="margin:12px 0 4px">
+        <div class="row" style="display:flex;justify-content:space-between"><span class="muted">应用版本</span><span id="dtAppVer">v${esc(dt.appVersion || '')}</span></div>
+        <div class="row" style="display:flex;justify-content:space-between"><span class="muted">内容数据</span><span id="dtDataVer">v${esc(dt.dataVersion || '—')}${dt.dataGeneratedAt ? ' · ' + fmtDate(dt.dataGeneratedAt * 1000) : ''}</span></div>
+        <div class="row" style="display:flex;justify-content:space-between"><span class="muted">增量覆盖层</span><span id="dtOverlay">—</span></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn primary" type="button" id="btnDataCheck">${icon('clock')} 检查数据更新</button>
+        <button class="btn ghost" type="button" id="btnDataApply" hidden>${icon('download')} 下载并应用更新</button>
+        <button class="btn ghost" type="button" id="btnAppCheck">${icon('sparkles')} 检查应用更新</button>
+        <button class="btn ghost" type="button" id="btnAppInstall" hidden>${icon('download')} 下载并安装新版本</button>
+      </div>
+      <div class="muted small" id="dtMsg" style="margin-top:8px">数据更新仅下载与内置内容包不同的文件；应用更新会校验签名并自动重启。</div>
+    </div>`;
+  }
+
+  function bindDesktopCard(dtCard) {
+    const msg = dtCard.querySelector('#dtMsg');
+    const setMsg = (t, kind = 'muted') => {
+      if (!msg) return;
+      msg.textContent = t;
+      msg.style.color = kind === 'error' ? 'var(--danger)' : kind === 'ok' ? 'var(--ok)' : 'var(--muted)';
+    };
+    const btnDataCheck = dtCard.querySelector('#btnDataCheck');
+    const btnDataApply = dtCard.querySelector('#btnDataApply');
+    const btnAppCheck = dtCard.querySelector('#btnAppCheck');
+    const btnAppInstall = dtCard.querySelector('#btnAppInstall');
+    const dataVer = dtCard.querySelector('#dtDataVer');
+    const overlayEl = dtCard.querySelector('#dtOverlay');
+    const appVer = dtCard.querySelector('#dtAppVer');
+    const alive = () => dtCard.isConnected;
+
+    async function refreshLocal() {
+      try {
+        const st = await desktopUpdateStatus();
+        const loc = st.local || {};
+        if (dataVer) {
+          dataVer.textContent = `v${loc.version || '—'}${loc.generatedAt ? ' · ' + fmtDate(loc.generatedAt * 1000) : ''}${loc.overlayVersion ? ` → 覆盖 ${loc.overlayVersion}` : ''}`;
+        }
+        if (overlayEl) overlayEl.textContent = loc.overlayFiles ? `${loc.overlayFiles} 个文件（增量）` : '无（使用内置内容）';
+      } catch { /* 忽略 */ }
+    }
+
+    async function checkData(force = true) {
+      setMsg('正在检查远端数据版本…');
+      try {
+        const r = await desktopUpdateCheck(force);
+        if (!r.ok) { setMsg(r.error || '检查失败', 'error'); btnDataApply.hidden = true; return; }
+        if (r.updateAvailable) {
+          setMsg(`发现更新：${r.changes} 个文件变更${r.prunes ? `、${r.prunes} 个回退` : ''} · 约 ${fmtBytes(r.bytes)}（远端 v${r.remote.version}）`, 'ok');
+          btnDataApply.hidden = false;
+          btnDataApply.disabled = false;
+        } else {
+          setMsg(`内容数据已是最新（v${r.remote.version}，共 ${r.remote.files} 个数据文件）`, 'ok');
+          btnDataApply.hidden = true;
+        }
+      } catch (e) { setMsg(`检查失败：${e.message}`, 'error'); }
+    }
+
+    async function pollDataStatus() {
+      try {
+        const st = await desktopUpdateStatus();
+        if (!alive()) return;
+        if (['checking', 'downloading', 'applying'].includes(st.state)) {
+          setMsg(st.message || '正在更新…');
+          setTimeout(pollDataStatus, 400);
+          return;
+        }
+        if (st.state === 'done') {
+          setMsg(`${st.message || '数据已更新'}（覆盖 ${st.updated || 0} 个文件）· 正在刷新页面…`, 'ok');
+          toast('内容数据已更新', 2200);
+          setTimeout(() => location.reload(), 700);
+          return;
+        }
+        if (st.state === 'error') {
+          setMsg(`更新失败：${st.error || st.message}`, 'error');
+          btnDataApply.hidden = false;
+          btnDataApply.disabled = false;
+        }
+      } catch { /* 忽略 */ }
+    }
+
+    btnDataCheck?.addEventListener('click', () => {
+      btnDataCheck.disabled = true;
+      btnDataApply.hidden = true;
+      checkData(true).finally(() => { btnDataCheck.disabled = false; });
+    });
+    btnDataApply?.addEventListener('click', async () => {
+      btnDataApply.disabled = true;
+      setMsg('正在启动增量更新…');
+      try {
+        const r = await desktopUpdateApply();
+        if (!r.ok) { setMsg(r.error || '启动失败', 'error'); btnDataApply.disabled = false; return; }
+        if (overlayEl) overlayEl.textContent = '更新中…';
+        pollDataStatus();
+      } catch (e) { setMsg(`启动失败：${e.message}`, 'error'); btnDataApply.disabled = false; }
+    });
+
+    async function pollAppStatus(once = false) {
+      try {
+        const st = await desktopAppStatus();
+        if (!alive()) return;
+        const up = st.update || {};
+        if (appVer && st.version) appVer.textContent = `v${st.version}`;
+        if (up.state === 'checking') {
+          setMsg('正在检查应用更新（GitHub Releases）…');
+          if (!once) setTimeout(() => pollAppStatus(), 600);
+          return;
+        }
+        if (up.state === 'available') {
+          setMsg(`发现新版本 v${up.version}${up.notes ? ' · ' + String(up.notes).slice(0, 80) : ''}`, 'ok');
+          btnAppInstall.hidden = false;
+          btnAppInstall.disabled = false;
+          return;
+        }
+        if (up.state === 'downloading' || up.state === 'installing') {
+          setMsg(up.message || '正在下载并安装新版本…');
+          setTimeout(() => pollAppStatus(), 700);
+          return;
+        }
+        if (up.state === 'error') {
+          setMsg(`应用更新失败：${up.error || '未知错误'}`, 'error');
+          return;
+        }
+        if (up.state === 'uptodate') {
+          setMsg(`应用已是最新版本 v${st.version || ''}`, 'ok');
+          btnAppInstall.hidden = true;
+        }
+      } catch { /* 忽略 */ }
+    }
+
+    btnAppCheck?.addEventListener('click', async () => {
+      btnAppCheck.disabled = true;
+      btnAppInstall.hidden = true;
+      setMsg('正在检查应用更新（GitHub Releases）…');
+      try {
+        const r = await desktopAppCheck();
+        if (!r.ok) { setMsg(r.error || '检查失败', 'error'); return; }
+        setTimeout(() => pollAppStatus(), 450);
+      } catch (e) { setMsg(`检查失败：${e.message}`, 'error'); } finally { btnAppCheck.disabled = false; }
+    });
+    btnAppInstall?.addEventListener('click', async () => {
+      btnAppInstall.disabled = true;
+      setMsg('正在下载并安装新版本，完成后应用会自动重启…');
+      try {
+        const r = await desktopAppInstall();
+        if (!r.ok) { setMsg(r.error || '安装请求失败', 'error'); btnAppInstall.disabled = false; return; }
+        setTimeout(() => pollAppStatus(), 700);
+      } catch (e) { setMsg(`安装失败：${e.message}`, 'error'); btnAppInstall.disabled = false; }
+    });
+
+    refreshLocal();
+    pollAppStatus(true);
+  }
+
   function settingsHtml() {
     const s = state.settings || {};
     const p = state.profile || {};
-    return `<div class="settings-card">
+    return `${desktopCardHtml()}<div class="settings-card">
       <div class="section-head" style="margin-bottom:6px"><div><h3>AI 引擎配置</h3><div class="desc" style="margin-bottom:0">支持任意 OpenAI 兼容接口（OpenAI / DeepSeek / Moonshot / Ollama 等）。用于 AI 深度解析、AI 演讲稿与 AI 趋势研判；Key 仅保存在本机浏览器/你的账号，不会上传第三方。</div></div>
         <span class="badge ${hasAIKey() ? 'ai' : 'local'}">${icon('sparkles')} ${hasAIKey() ? 'AI 已配置' : '未配置 Key'}</span></div>
       <div class="form-grid" style="margin-top:14px">
@@ -592,6 +763,8 @@ export async function renderMe(root, params = {}) {
     }));
 
     // ---- 偏好与 AI ----
+    const dtCard = box.querySelector('#desktopCard');
+    if (dtCard) bindDesktopCard(dtCard);
     box.querySelectorAll('input[name="titleLang"]').forEach((r) => r.addEventListener('change', () => {
       if (!r.checked) return;
       user.saveSettings({ titleLang: r.value });
