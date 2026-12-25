@@ -1,6 +1,6 @@
 # TED-Insight 数据集（静态 JSON）
 
-版本 `2.1.0` · 生成时间 `2026-12-26 03:07:54` · 访问根地址：`https://callmind.yunti.uno/TED-Insight/`
+版本 `2.1.0` · 生成时间 `2026-12-26 03:22:23` · 访问根地址：`https://callmind.yunti.uno/TED-Insight/`
 
 > 接入方式结论：**静态 JSON + 按需单场文件** 是最适合 GitHub Pages 的方案。
 > XML 冗余且解析慢；自建 API 需要服务器/运维且 Pages 不支持；静态 JSON 浏览器原生 `fetch` 即可、可被 CDN 缓存、可按需只加载打开的那一场。
